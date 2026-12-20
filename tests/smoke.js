@@ -111,7 +111,7 @@ check('M2 meadows seal depth systems (no ballast/front/heavy)',
 // M2 meadows: intended lines land at rank S; the wide meadow is
 // two cells; the backward landing really descends against the wind.
 {
-  const iv = run(LEVELS[3], ['burn','burn','drift','drift','drift','vent','vent','vent','vent']).s;
+  const iv = run(LEVELS[3], ['drift','burn','drift','burn','drift','vent','drift','vent','vent','vent']).s;
   check('Meadow IV intended line lands rank S in the two flags', iv.outcome === 'landed' && iv.rank === 'S' && iv.x >= 16 && iv.x <= 17, JSON.stringify(iv));
   const v = run(LEVELS[4], ['burn','burn','burn','drift','drift','drift','drift','drift','drift','vent','vent','vent','vent']).s;
   check('Meadow V intended line lands rank S', v.outcome === 'landed' && v.rank === 'S' && v.x === 10, JSON.stringify(v));
