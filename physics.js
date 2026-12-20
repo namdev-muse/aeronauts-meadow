@@ -53,13 +53,13 @@ export const LEVELS = [
   },
   {
     name: 'The Two Flags', valley: 'The Morning Valley',
-    hint: 'Two flags, one wide meadow — but the spire stands in the fair road. Climb over it, then mind the treetops on the way down.',
+    hint: 'Two flags, one wide meadow — but the spire stands in the fair road. The middle air runs fastest here; climb in steps, not all at once.',
     start: { x: 0, alt: 2 }, gas: 3, turns: 13,
-    winds: [0, -1, 1, 2, 3, 2, -1],
+    winds: [0, -2, 1, 3, 2, 3, -1],
     meadow: [16, 17], minX: -6, maxX: 26,
     obstacles: [{ x: 9, height: 3, kind: 'spire' }, { x: 13, height: 1, kind: 'tree' }],
     ballast: 0, front: null, cargo: 'standard',
-    rankS: 6, rankA: 4,
+    rankS: 5, rankA: 3,
   },
   {
     name: 'The Counted Bottle', valley: 'The Morning Valley',
