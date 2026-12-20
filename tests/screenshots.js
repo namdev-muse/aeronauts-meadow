@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.1.0 — README screenshot capture.
+// The Aeronaut's Meadow v0.2.0 — README screenshot capture.
 import path from 'node:path';
 import { launchGame, GAME_DIR } from './browser-harness.js';
 

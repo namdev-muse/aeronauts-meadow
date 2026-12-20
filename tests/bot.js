@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.1.0 — bot evidence: BFS solver certifies
+// The Aeronaut's Meadow v0.2.0 — bot evidence: BFS solver certifies
 // every meadow; no-input / always-burn / always-vent / always-drift
 // bots fail every meadow; seeded random wins < 8%.
 import { LEVELS, initialState, applyAction, solve } from '../physics.js';

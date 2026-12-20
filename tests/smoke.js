@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.1.0 — sim smoke tests: core verb, named
+// The Aeronaut's Meadow v0.2.0 — sim smoke tests: core verb, named
 // free denials, landing/crash/overshoot, ranks, and the three depth
 // systems defined + binding in physics.js (sealed in the UI at M1).
 import { VERSION, LEVELS, MAX_ALT, initialState, applyAction, effectiveWinds, solve } from '../physics.js';
@@ -14,8 +14,8 @@ const run = (level, actions) => {
   return { s, last };
 };
 
-check('version 0.1.0', VERSION === '0.1.0');
-check('three meadows at M1', LEVELS.length === 3);
+check('version 0.2.0', VERSION === '0.2.0');
+check('six meadows at M2', LEVELS.length === 6);
 check('ground wind is still everywhere', LEVELS.every((l) => l.winds[0] === 0));
 check('meadows are narrow (1-2 cells)', LEVELS.every((l) => l.meadow[1] - l.meadow[0] <= 1));
 
@@ -80,7 +80,7 @@ check('meadows are narrow (1-2 cells)', LEVELS.every((l) => l.meadow[1] - l.mead
 }
 
 // Depth systems: defined, binding, sealed at M1 (levels carry none).
-check('M1 meadows seal depth systems (no ballast/front/heavy)',
+check('M2 meadows seal depth systems (no ballast/front/heavy)',
   LEVELS.every((l) => !l.ballast && !l.front && l.cargo === 'standard'));
 {
   // (a) ballast: rises without gas, spends a bag, changes outcome.
@@ -106,6 +106,19 @@ check('M1 meadows seal depth systems (no ballast/front/heavy)',
   check('heavy cargo vent drops two layers', hv.state.alt === 2);
   check('heavy cargo changes reachable lines (binding)',
     solve({ ...LEVELS[2], cargo: 'heavy' }) === null);
+}
+
+// M2 meadows: intended lines land at rank S; the wide meadow is
+// two cells; the backward landing really descends against the wind.
+{
+  const iv = run(LEVELS[3], ['burn','burn','drift','drift','drift','vent','vent','vent','vent']).s;
+  check('Meadow IV intended line lands rank S in the two flags', iv.outcome === 'landed' && iv.rank === 'S' && iv.x >= 16 && iv.x <= 17, JSON.stringify(iv));
+  const v = run(LEVELS[4], ['burn','burn','burn','drift','drift','drift','drift','drift','drift','vent','vent','vent','vent']).s;
+  check('Meadow V intended line lands rank S', v.outcome === 'landed' && v.rank === 'S' && v.x === 10, JSON.stringify(v));
+  const vi = run(LEVELS[5], ['burn','drift','burn','drift','drift','drift','drift','vent','vent','vent','vent']).s;
+  check('Meadow VI backward landing lands rank S', vi.outcome === 'landed' && vi.rank === 'S' && vi.x === 14, JSON.stringify(vi));
+  check('Meadow IV meadow is the 2-cell one', LEVELS[3].meadow[1] - LEVELS[3].meadow[0] === 1
+    && LEVELS.every((l, i) => i === 3 || l.meadow[0] === l.meadow[1]));
 }
 
 console.log(`smoke: ${passed} passed, ${failed} failed`);
