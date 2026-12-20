@@ -1,5 +1,36 @@
 # Devlog — The Aeronaut's Meadow
 
+## v0.5.0 — The valley, finished (M5)
+
+The PEAK presentation pass: same twelve meadows, same winds, a
+valley that finally looks the way the chart describes it.
+
+- The sun is in the sky now — a soft disc that sinks as the day
+  turns, morning gold to dusk ember, and the Dusk Hollow wakes a
+  twinkling star field over the hills.
+- Clouds drift behind the flight line instead of across it, so
+  the balloon is never hidden by its own weather; a nearer wooded
+  ridge layers in front of the blue hills, and the valley floor
+  runs to the horizon — no void at the frame's edge.
+- Materials earn their keep: plough furrows and crop speckle in
+  every patchwork field, coursed stone on the church tower with
+  buttresses, an arched window and a clock face at first light,
+  apples in the orchard tree, doors and steps on the village
+  houses, second crowns on every tree, and the aeronaut's gold
+  sun-and-meadow mark painted on the envelope.
+- The marked meadow reads from across the valley: mown wedges,
+  a crimson ring, a pulsing brass circle and a soft column of
+  light over the grass. It marks the meadow, never the flight.
+- Signature motion: the burner flame has a bright core and
+  throws real flickering light on the basket; a dropped sandbag
+  falls to the fields and puffs where it lands; touchdown sends
+  a dust ring rolling out from the basket; the front arrives as
+  a visible gust.
+- Chart fixes from live play: the gauge's "you" marker no longer
+  crowds the front preview, the Bags reading stays inside the
+  plaque, menu cards wear their valley's colour, and the chart
+  itself is grained parchment under a brass-and-crimson ornament.
+
 ## v0.4.0 — The depth systems bind (M4)
 
 Ballast, the shifting front and cargo weight unseal and bind into
