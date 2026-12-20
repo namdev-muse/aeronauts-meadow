@@ -1,11 +1,11 @@
-// The Aeronaut's Meadow v0.1.0 — deterministic pure simulation.
+// The Aeronaut's Meadow v0.2.0 — deterministic pure simulation.
 // No DOM, no Math.random in the sim. One readable verb: choose your
 // air. Each tap (burn / vent / drift) changes altitude first, then
 // that layer's wind carries the balloon. Land by venting to the
 // ground inside the marked meadow. The wind in every layer is shown
 // to the player (flags, cloud streaks, brass gauge) — where you will
 // finish is never shown: no landing oracle.
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 export const MAX_ALT = 6;
 export const ACTIONS = ['burn', 'vent', 'drift', 'ballast'];
 
@@ -50,6 +50,36 @@ export const LEVELS = [
     obstacles: [{ x: 8, height: 2, kind: 'spire' }, { x: 16, height: 1, kind: 'tree' }],
     ballast: 0, front: null, cargo: 'standard',
     rankS: 3, rankA: 2,
+  },
+  {
+    name: 'The Two Flags', valley: 'The Morning Valley',
+    hint: 'Two flags, one wide meadow — but the spire stands in the fair road. Climb over it, then mind the treetops on the way down.',
+    start: { x: 0, alt: 2 }, gas: 3, turns: 13,
+    winds: [0, -1, 1, 2, 3, 2, -1],
+    meadow: [16, 17], minX: -6, maxX: 26,
+    obstacles: [{ x: 9, height: 3, kind: 'spire' }, { x: 13, height: 1, kind: 'tree' }],
+    ballast: 0, front: null, cargo: 'standard',
+    rankS: 6, rankA: 4,
+  },
+  {
+    name: 'The Counted Bottle', valley: 'The Morning Valley',
+    hint: 'One fair layer again, with still air beneath it. Sink through the still layer and the back-wind below will not steal so much.',
+    start: { x: 0, alt: 1 }, gas: 4, turns: 16,
+    winds: [0, -2, -1, 0, 2, -1, -3],
+    meadow: [10, 10], minX: -6, maxX: 24,
+    obstacles: [{ x: 7, height: 2, kind: 'spire' }, { x: 16, height: 1, kind: 'tree' }],
+    ballast: 0, front: null, cargo: 'standard',
+    rankS: 5, rankA: 3,
+  },
+  {
+    name: 'The Backward Landing', valley: 'The Morning Valley',
+    hint: 'Do not aim at the meadow — overshoot it high, then vent into the back-wind and let it carry you home backward.',
+    start: { x: 0, alt: 2 }, gas: 3, turns: 15,
+    winds: [0, -2, -2, 1, 3, 3, 2],
+    meadow: [14, 14], minX: -6, maxX: 28,
+    obstacles: [{ x: 10, height: 3, kind: 'spire' }, { x: 16, height: 1, kind: 'tree' }],
+    ballast: 0, front: null, cargo: 'standard',
+    rankS: 6, rankA: 4,
   },
 ];
 

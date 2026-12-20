@@ -26,7 +26,7 @@ Land inside the flagged meadow; spires, treetops, wet fields and
 the far hills all end the flight, by name. Ranks **S / A / B** are
 sealed in wax by the gas and turns you have to spare.
 
-## The meadows (v0.1.0)
+## The meadows (v0.2.0)
 
 1. **First Light Meadow** — the high air runs fast. Burn up, ride
    it, vent down onto the grass.
@@ -34,6 +34,12 @@ sealed in wax by the gas and turns you have to spare.
    the church spire and let the back-wind set you down.
 3. **The Headwind Sandwich** — only one layer runs fair, and your
    gas is counted.
+4. **The Two Flags** — a wide two-flag meadow, with the spire in
+   the fair road and treetops on the descent.
+5. **The Counted Bottle** — one fair layer again, still air
+   beneath it; sink through the stillness.
+6. **The Backward Landing** — overshoot high, then vent into the
+   back-wind and let it carry you home backward.
 
 Sealed in the chart for later valleys: ballast bags, the shifting
 front, and cargo weight — three systems that will bind together

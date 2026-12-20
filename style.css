@@ -1,4 +1,4 @@
-/* The Aeronaut's Meadow v0.1.0 — parchment chart, brass gauge,
+/* The Aeronaut's Meadow v0.2.0 — parchment chart, brass gauge,
    rope-and-toggle buttons, wax-seal stamps. Custom-authored for
    this game; nothing here pastes into another game unchanged. */
 :root {
@@ -103,9 +103,9 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center;
   background: linear-gradient(165deg, rgba(247,236,205,.96), rgba(228,207,158,.96));
   border: 2.5px solid var(--brass); border-radius: 10px 26px 10px 26px;
   box-shadow: 0 24px 60px rgba(40,30,15,.45), inset 0 0 0 5px rgba(176,138,62,.22);
-  padding: 30px 36px 26px; animation: menu-in .65s cubic-bezier(.2,1.35,.35,1); }
+  padding: 26px 36px 22px; animation: menu-in .65s cubic-bezier(.2,1.35,.35,1); }
 @keyframes menu-in { from { transform: translateX(-46px) rotate(-1.2deg); opacity: 0; } }
-#menu-kicker { font-size: 11.5px; letter-spacing: .32em; color: var(--crimson);
+#menu-kicker { font-size: 11px; letter-spacing: .24em; white-space: nowrap; color: var(--crimson);
   font-weight: 700; text-align: center; }
 #menu-title { font-size: clamp(42px, 6vw, 64px); line-height: 1.02; text-align: center;
   font-weight: 800; color: var(--ink); margin: 10px 0 8px;
@@ -120,7 +120,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center;
 .seal-btn:hover { transform: translateY(-2px) scale(1.015); filter: brightness(1.08); }
 .seal-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #5f1712; }
 #meadow-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 6px; }
-.meadow-card { position: relative; text-align: left; padding: 12px 13px 10px; min-height: 104px;
+.meadow-card { position: relative; text-align: left; padding: 10px 12px 9px; min-height: 92px;
   background: linear-gradient(170deg, #fdf6dd, var(--parchment-deep));
   border: 2px solid var(--rope); border-radius: 6px 16px 6px 16px; color: var(--ink);
   box-shadow: 0 5px 14px rgba(40,30,15,.22); transition: transform .14s, filter .14s; }
@@ -149,7 +149,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center;
 .overlay.docked { justify-content: flex-end; background: transparent; backdrop-filter: none;
   pointer-events: none; padding-right: clamp(16px, 4vw, 56px); }
 .overlay.docked .parchment-card { pointer-events: auto; }
-.parchment-card { position: relative; width: min(460px, 92vw); max-height: 92vh; overflow: auto;
+.parchment-card { position: relative; width: min(460px, 92vw); max-height: 92vh; overflow-y: auto; overflow-x: hidden;
   background: linear-gradient(165deg, #f7ecb5, var(--parchment) 40%, var(--parchment-deep));
   border: 2.5px solid var(--brass); border-radius: 10px 26px 10px 26px;
   box-shadow: 0 24px 60px rgba(40,30,15,.5), inset 0 0 0 5px rgba(176,138,62,.22);
