@@ -1,11 +1,11 @@
-// The Aeronaut's Meadow v0.3.0 — deterministic pure simulation.
+// The Aeronaut's Meadow v0.4.0 — deterministic pure simulation.
 // No DOM, no Math.random in the sim. One readable verb: choose your
 // air. Each tap (burn / vent / drift) changes altitude first, then
 // that layer's wind carries the balloon. Land by venting to the
 // ground inside the marked meadow. The wind in every layer is shown
 // to the player (flags, cloud streaks, brass gauge) — where you will
 // finish is never shown: no landing oracle.
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 export const MAX_ALT = 6;
 export const ACTIONS = ['burn', 'vent', 'drift', 'ballast'];
 
@@ -13,8 +13,8 @@ export const ACTIONS = ['burn', 'vent', 'drift', 'ballast'];
 // altitude. winds[0] is always 0 (the ground is still).
 // obstacles: {x, height, kind} — flying at alt <= height through
 // column x crashes. meadow: [x0, x1] inclusive landing cells.
-// Depth systems are defined here at M1 and sealed in the UI; M4
-// binds them into late meadows:
+// Depth systems (M4: bound into meadows V-XII, each taught alone
+// then combined; solver ablation proves each is required):
 //   ballast — drop a bag to rise one layer without burning gas.
 //   front   — {turn, winds} a shifting front replaces the wind
 //             layers from that turn on (announced in the chart).
@@ -63,83 +63,83 @@ export const LEVELS = [
   },
   {
     name: 'The Counted Bottle', valley: 'The Midday Downs',
-    hint: 'One fair layer again, with still air beneath it. Sink through the still layer and the back-wind below will not steal so much.',
-    start: { x: 0, alt: 1 }, gas: 4, turns: 16,
-    winds: [0, -2, -1, 0, 2, -1, -3],
-    meadow: [10, 10], minX: -6, maxX: 24,
-    obstacles: [{ x: 7, height: 2, kind: 'spire' }, { x: 16, height: 1, kind: 'tree' }],
-    ballast: 0, front: null, cargo: 'standard',
-    rankS: 5, rankA: 3,
+    hint: 'New in the chart: ballast. The bottle holds two burns and the fair air is three layers up — drop the sandbag (B) to climb the last layer gas-free.',
+    start: { x: 0, alt: 1 }, gas: 2, turns: 12,
+    winds: [0, -1, 0, 0, 3, -1, -2],
+    meadow: [8, 8], minX: -6, maxX: 24,
+    obstacles: [{ x: 6, height: 3, kind: 'spire' }, { x: 11, height: 1, kind: 'tree' }],
+    ballast: 1, front: null, cargo: 'standard',
+    rankS: 3, rankA: 2,
   },
   {
-    name: 'The Backward Landing', valley: 'The Midday Downs',
-    hint: 'Do not aim at the meadow — overshoot it high, then vent into the back-wind and let it carry you home backward.',
-    start: { x: 0, alt: 2 }, gas: 3, turns: 15,
-    winds: [0, -2, -2, 1, 3, 3, 2],
-    meadow: [14, 14], minX: -6, maxX: 28,
-    obstacles: [{ x: 10, height: 3, kind: 'spire' }, { x: 16, height: 1, kind: 'tree' }],
-    ballast: 0, front: null, cargo: 'standard',
-    rankS: 6, rankA: 4,
+    name: 'The Shifting Front', valley: 'The Midday Downs',
+    hint: 'A front arrives on turn 6: layer four turns foul, layer two turns fair. Ride the high air before it, then come down into the new fair layer.',
+    start: { x: 0, alt: 2 }, gas: 2, turns: 11,
+    winds: [0, -2, -2, -1, 3, -3, -3],
+    meadow: [10, 10], minX: -6, maxX: 28,
+    obstacles: [{ x: 7, height: 3, kind: 'spire' }, { x: 13, height: 1, kind: 'tree' }],
+    ballast: 0, front: { turn: 6, winds: [0, -2, 2, -1, -3, 0, 0] }, cargo: 'standard',
+    rankS: 2, rankA: 1,
   },
   {
-    name: 'The Long Downs', valley: 'The Midday Downs',
-    hint: 'A long flight over the downs. The fastest air is layer four — climb past it and the wind slackens; the low air will drag you back on the way down.',
-    start: { x: 0, alt: 2 }, gas: 4, turns: 18,
-    winds: [0, -2, -1, 2, 3, 1, -2],
-    meadow: [20, 20], minX: -6, maxX: 32,
-    obstacles: [{ x: 9, height: 3, kind: 'spire' }, { x: 16, height: 1, kind: 'tree' }],
-    ballast: 0, front: null, cargo: 'standard',
-    rankS: 8, rankA: 5,
+    name: 'The Heavy Basket', valley: 'The Midday Downs',
+    hint: 'Cargo weight: a heavy basket burns for two gas — but vents two layers at a breath, clean over the foul low air.',
+    start: { x: 0, alt: 2 }, gas: 4, turns: 10,
+    winds: [0, -2, -1, 0, 3, 1, -2],
+    meadow: [14, 14], minX: -6, maxX: 32,
+    obstacles: [{ x: 8, height: 3, kind: 'spire' }, { x: 17, height: 1, kind: 'tree' }],
+    ballast: 0, front: null, cargo: 'heavy',
+    rankS: 2, rankA: 1,
   },
   {
     name: 'The Resting Field', valley: 'The Midday Downs',
-    hint: 'A wide field and a kind wind — rest your reckoning here. The dusk valleys ahead are not so gentle.',
-    start: { x: 0, alt: 2 }, gas: 4, turns: 16,
-    winds: [0, -1, 1, 2, 3, 2, 1],
-    meadow: [18, 19], minX: -6, maxX: 32,
-    obstacles: [{ x: 10, height: 2, kind: 'spire' }, { x: 15, height: 1, kind: 'tree' }],
-    ballast: 0, front: null, cargo: 'standard',
-    rankS: 8, rankA: 5,
+    hint: 'Rest here: one bag, one burn, and a front on turn 6 that turns the low air kind for the descent. Wide grass, no hurry.',
+    start: { x: 0, alt: 2 }, gas: 1, turns: 12,
+    winds: [0, -2, -2, -1, 3, 0, -2],
+    meadow: [13, 14], minX: -6, maxX: 32,
+    obstacles: [{ x: 9, height: 2, kind: 'spire' }, { x: 17, height: 1, kind: 'tree' }],
+    ballast: 1, front: { turn: 6, winds: [0, 1, 0, 1, -2, 0, 0] }, cargo: 'standard',
+    rankS: 3, rankA: 2,
   },
   {
     name: 'The Lantern Meadow', valley: 'The Dusk Hollow',
-    hint: 'Lanterns mark the meadow now. One layer runs strong and fair — find it, and mind the still air above it.',
-    start: { x: 0, alt: 1 }, gas: 3, turns: 16,
-    winds: [0, -1, 1, 3, 2, 0, -2],
-    meadow: [15, 15], minX: -6, maxX: 28,
-    obstacles: [{ x: 8, height: 2, kind: 'spire' }, { x: 13, height: 1, kind: 'tree' }],
-    ballast: 0, front: null, cargo: 'standard',
-    rankS: 6, rankA: 3,
+    hint: 'Lanterns, a heavy basket, and a front on turn 5 that kills the fair layer and wakes the low air. Be descending when it lands.',
+    start: { x: 0, alt: 1 }, gas: 4, turns: 8,
+    winds: [0, -2, 0, 3, -1, -2, -3],
+    meadow: [11, 11], minX: -6, maxX: 28,
+    obstacles: [{ x: 7, height: 2, kind: 'spire' }, { x: 14, height: 1, kind: 'tree' }],
+    ballast: 0, front: { turn: 5, winds: [0, 2, -1, -3, 0, 0, 0] }, cargo: 'heavy',
+    rankS: 2, rankA: 1,
   },
   {
     name: 'The Twin Spires', valley: 'The Dusk Hollow',
-    hint: 'Two spires guard the hollow, and only the high air clears both. Spend your gas getting up there — then count the descent.',
-    start: { x: 0, alt: 2 }, gas: 4, turns: 17,
+    hint: 'Heavy cargo and two sandbags, one burn in the bottle. A bag buys the fair air — keep the second if you can; the wax counts it.',
+    start: { x: 0, alt: 2 }, gas: 2, turns: 10,
     winds: [0, -2, -1, 1, 3, 3, -1],
-    meadow: [19, 19], minX: -6, maxX: 32,
-    obstacles: [{ x: 8, height: 3, kind: 'spire' }, { x: 15, height: 3, kind: 'spire' }],
-    ballast: 0, front: null, cargo: 'standard',
-    rankS: 6, rankA: 3,
+    meadow: [15, 15], minX: -6, maxX: 32,
+    obstacles: [{ x: 8, height: 3, kind: 'spire' }, { x: 14, height: 3, kind: 'spire' }],
+    ballast: 2, front: null, cargo: 'heavy',
+    rankS: 2, rankA: 1,
   },
   {
     name: 'The Quiet Hollow', valley: 'The Dusk Hollow',
-    hint: 'A quiet field before the last light. Wide grass, a still layer to sink through — breathe, aeronaut.',
-    start: { x: 0, alt: 2 }, gas: 3, turns: 16,
-    winds: [0, -1, 0, 2, 3, 1, -1],
-    meadow: [16, 17], minX: -6, maxX: 30,
-    obstacles: [{ x: 11, height: 2, kind: 'spire' }],
-    ballast: 0, front: null, cargo: 'standard',
-    rankS: 6, rankA: 3,
+    hint: 'A quiet field before the last light. One bag for the fair air; the front on turn 6 stills every low layer for a soft descent.',
+    start: { x: 0, alt: 2 }, gas: 1, turns: 11,
+    winds: [0, -1, -2, -1, 3, 1, -1],
+    meadow: [11, 12], minX: -6, maxX: 30,
+    obstacles: [{ x: 8, height: 2, kind: 'spire' }],
+    ballast: 1, front: { turn: 6, winds: [0, 0, 0, 0, -2, 0, 0] }, cargo: 'standard',
+    rankS: 2, rankA: 1,
   },
   {
     name: 'The Last Light', valley: 'The Dusk Hollow',
-    hint: 'The last light of the chart. Overshoot high past the spire, then let the foul low air walk you backward onto the lanterns.',
-    start: { x: 0, alt: 2 }, gas: 3, turns: 17,
-    winds: [0, -2, -2, 1, 3, 1, -3],
-    meadow: [16, 16], minX: -6, maxX: 32,
-    obstacles: [{ x: 10, height: 3, kind: 'spire' }, { x: 19, height: 1, kind: 'tree' }],
-    ballast: 0, front: null, cargo: 'standard',
-    rankS: 6, rankA: 4,
+    hint: 'Everything binds: heavy basket, two bags, a front on turn 7. Save a bag for the tall spire — only layer five clears it — then vent through the new air.',
+    start: { x: 0, alt: 2 }, gas: 2, turns: 11,
+    winds: [0, -2, -3, -1, 3, 3, -3],
+    meadow: [15, 15], minX: -6, maxX: 32,
+    obstacles: [{ x: 12, height: 4, kind: 'spire' }, { x: 18, height: 1, kind: 'tree' }],
+    ballast: 2, front: { turn: 7, winds: [0, -2, -3, 3, -3, -3, 0] }, cargo: 'heavy',
+    rankS: 2, rankA: 1,
   },
 ];
 
@@ -160,7 +160,7 @@ export function burnCost(level) { return level.cargo === 'heavy' ? 2 : 1; }
 export function ventDrop(level) { return level.cargo === 'heavy' ? 2 : 1; }
 
 export function rankFor(level, state) {
-  const score = state.gas * 2 + (level.turns - state.turnsUsed);
+  const score = state.gas * 2 + state.ballast + (level.turns - state.turnsUsed);
   if (score >= level.rankS) return 'S';
   if (score >= level.rankA) return 'A';
   return 'B';

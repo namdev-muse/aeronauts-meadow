@@ -1,4 +1,4 @@
-/* The Aeronaut's Meadow v0.3.0 — parchment chart, brass gauge,
+/* The Aeronaut's Meadow v0.4.0 — parchment chart, brass gauge,
    rope-and-toggle buttons, wax-seal stamps. Custom-authored for
    this game; nothing here pastes into another game unchanged. */
 :root {
@@ -23,8 +23,8 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center;
   border-radius: 4px; background: #fff8e6; font-family: inherit; font-size: .82em; }
 
 /* ---------- HUD plaque + brass layer gauge ---------- */
-#hud { position: fixed; top: 18px; left: 18px; z-index: 5; max-width: min(340px, 86vw); }
-#plaque { background: linear-gradient(160deg, var(--parchment) 0%, var(--parchment-deep) 100%);
+#hud { position: fixed; top: 18px; left: 18px; z-index: 5; max-width: min(364px, 88vw); }
+#plaque { width: min(364px, 88vw); background: linear-gradient(160deg, var(--parchment) 0%, var(--parchment-deep) 100%);
   border: 2px solid var(--brass); border-radius: 6px 14px 6px 14px;
   box-shadow: 0 10px 28px rgba(40,30,15,.35), inset 0 0 0 4px rgba(176,138,62,.25);
   padding: 12px 16px 10px; animation: plaque-in .5s cubic-bezier(.2,1.4,.4,1); }
@@ -32,10 +32,10 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center;
 #plaque-head { display: flex; justify-content: space-between; gap: 14px; align-items: start; }
 #plaque-title { font-size: 21px; font-weight: 700; letter-spacing: .01em; line-height: 1.1; }
 #plaque-sub { font-size: 12px; white-space: nowrap; font-style: italic; color: var(--slate); margin-top: 2px; }
-#plaque-readings { display: flex; gap: 10px; }
+#plaque-readings { display: flex; gap: 7px; }
 .reading { text-align: center; background: rgba(255,248,230,.65);
   border: 1.5px solid var(--brass); border-radius: 50%;
-  width: 52px; height: 52px; display: flex; flex-direction: column;
+  width: 47px; height: 47px; flex: none; display: flex; flex-direction: column;
   align-items: center; justify-content: center; box-shadow: inset 0 0 8px rgba(176,138,62,.4); }
 .reading-label { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--slate); }
 .reading span:last-child { font-size: 19px; font-weight: 700; line-height: 1; }
@@ -51,11 +51,20 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center;
 .gauge-row.current { background: linear-gradient(90deg, rgba(158,43,37,.16), rgba(217,178,100,.22));
   color: var(--ink); box-shadow: inset 2px 0 0 var(--crimson); }
 .gauge-row.current::after { content: "◀ you"; margin-left: auto; font-style: italic; font-size: 12px; }
-#sealed { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
-.sealed-chip { font-size: 11.5px; font-variant: small-caps; letter-spacing: .05em;
-  color: #7a6748; border: 1px dashed var(--rope); border-radius: 999px; padding: 2px 9px;
-  background: rgba(255,248,230,.4); }
-#hint { margin-top: 10px; max-width: 340px; background: rgba(61,44,28,.72); color: #f3e5c3;
+#systems { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+#systems:empty { margin-top: 0; }
+.system-chip { font-size: 12px; font-weight: 700; letter-spacing: .02em;
+  color: var(--ink); border: 1.5px solid var(--brass); border-radius: 999px; padding: 3px 10px;
+  background: linear-gradient(180deg, #fff8e6, rgba(217,178,100,.45)); }
+.system-chip.front { border-color: var(--slate); color: var(--slate);
+  background: linear-gradient(180deg, #eef3f6, rgba(70,82,94,.22)); }
+.system-chip.front.arrived { border-color: var(--crimson); color: var(--crimson-deep);
+  animation: toast-in .4s cubic-bezier(.2,1.5,.4,1); }
+.system-chip.cargo { border-color: var(--rope); }
+.gauge-front { margin-left: auto; font-size: 11.5px; font-style: italic; color: var(--slate);
+  letter-spacing: .04em; white-space: nowrap; }
+.gauge-row.current .gauge-front { margin-left: 8px; }
+#hint { margin-top: 10px; max-width: 364px; background: rgba(61,44,28,.72); color: #f3e5c3;
   font-style: italic; font-size: 14.5px; line-height: 1.35;
   padding: 8px 13px; border-radius: 4px 12px 4px 12px; border-left: 3px solid var(--brass-bright); }
 

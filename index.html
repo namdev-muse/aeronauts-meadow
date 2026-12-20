@@ -6,7 +6,7 @@
 <title>The Aeronaut's Meadow</title>
 <meta name="description" content="A 3D balloon wind-layer puzzle over three valleys — morning, midday and dusk. Choose your air, ride the layers, and set down on the meadow.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=0.3.0">
+<link rel="stylesheet" href="style.css?v=0.4.0">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
@@ -26,14 +26,11 @@
       <div id="plaque-readings">
         <div class="reading"><span class="reading-label">Gas</span><span id="plaque-gas">3</span></div>
         <div class="reading"><span class="reading-label">Turns</span><span id="plaque-turns">13</span></div>
+        <div class="reading hidden" id="reading-bags"><span class="reading-label">Bags</span><span id="plaque-bags">0</span></div>
       </div>
     </div>
     <div id="gauge" aria-label="Wind in each air layer"></div>
-    <div id="sealed">
-      <span class="sealed-chip" title="Sealed in the chart — a later valley opens this.">? Ballast</span>
-      <span class="sealed-chip" title="Sealed in the chart — a later valley opens this.">? The Front</span>
-      <span class="sealed-chip" title="Sealed in the chart — a later valley opens this.">? Cargo</span>
-    </div>
+    <div id="systems"></div>
   </div>
   <div id="hint"></div>
 </header>
@@ -50,6 +47,9 @@
   </button>
   <button id="btn-burn" class="rope-btn primary" title="Burn — rise one layer, costs gas (Up / W)">
     <svg viewBox="0 0 24 24"><path d="M12 21V8M6 13l6-6 6 6"/></svg><span>Burn</span><kbd>↑</kbd>
+  </button>
+  <button id="btn-ballast" class="rope-btn hidden" title="Ballast — drop a sandbag, rise one layer gas-free (B)">
+    <svg viewBox="0 0 24 24"><path d="M9 4h6l1 4c2 1.5 3 3.4 3 5.5A7 5.5 0 0 1 5 13.5C5 11.4 6 9.5 8 8zM9 8h6"/></svg><span>Ballast</span><kbd>B</kbd>
   </button>
   <div class="controls-sep"></div>
   <button id="btn-restart" class="icon-btn" title="Fly it again (R)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2.3 5.6M4 20v-5h5"/></svg></button>
@@ -80,9 +80,12 @@
     <p><b>One verb: choose your air.</b> Each tap is one turn. Your altitude
       changes first — then the wind in that layer carries you.</p>
     <ul class="how-list">
-      <li><kbd>↑</kbd>/<kbd>W</kbd> <b>Burn</b> — rise one layer. Costs one gas.</li>
+      <li><kbd>↑</kbd>/<kbd>W</kbd> <b>Burn</b> — rise one layer. Costs gas — two with a heavy basket.</li>
       <li><kbd>↓</kbd>/<kbd>S</kbd> <b>Vent</b> — sink one layer. Vent to the ground to land.</li>
       <li><kbd>→</kbd>/<kbd>Space</kbd> <b>Drift</b> — hold your layer and ride its wind.</li>
+      <li><kbd>B</kbd> <b>Ballast</b> — drop a sandbag to rise one layer with no gas (from Meadow V; bags are few, and the wax counts what you keep).</li>
+      <li><b>The front</b> — on its named turn the wind layers shift; the chart shows the incoming air before it lands.</li>
+      <li><b>Heavy cargo</b> — a laden basket burns for two gas, but vents two layers at a breath.</li>
       <li><kbd>R</kbd> fly it again (free) · <kbd>P</kbd> pause · <kbd>M</kbd> mute.</li>
     </ul>
     <p>The brass gauge, the pennants and the cloud streaks all tell the truth
@@ -140,6 +143,6 @@
   </div>
 </section>
 
-<script type="module" src="game.js?v=0.3.0"></script>
+<script type="module" src="game.js?v=0.4.0"></script>
 </body>
 </html>

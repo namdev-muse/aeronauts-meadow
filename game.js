@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.3.0 — 3D balloon wind-layer puzzle.
+// The Aeronaut's Meadow v0.4.0 — 3D balloon wind-layer puzzle.
 // One readable verb: choose your air. Burn / vent / drift in
 // discrete taps; altitude changes first, then that layer's wind
 // carries you. The brass gauge, pennants and cloud streaks show
@@ -6,7 +6,7 @@
 // finish is the player's own reckoning. Three valleys relit as the day
 // turns — morning, midday, dusk — cream and crimson envelope, parchment chart, wax-seal ranks. Zero neon.
 import * as THREE from 'three';
-import { VERSION, LEVELS, MAX_ALT, initialState, applyAction, effectiveWinds } from './physics.js?v=0.3.0';
+import { VERSION, LEVELS, MAX_ALT, initialState, applyAction, effectiveWinds } from './physics.js?v=0.4.0';
 
 const CELL = 2;                       // world units per grid cell
 const altY = (alt) => 1.15 + alt * 2.0;
@@ -62,6 +62,8 @@ const sfx = {
   burn: () => { noiseBurst(0.55, 420, 0.5, 'lowpass'); tone(90, 0.4, 0.18, 55); },
   vent: () => noiseBurst(0.45, 2600, 0.22),
   drift: () => noiseBurst(0.35, 900, 0.1),
+  ballast: () => { noiseBurst(0.3, 1500, 0.16); tone(620, 0.45, 0.1, 240); },
+  front: () => { noiseBurst(0.9, 600, 0.28); tone(196, 0.7, 0.12, 294); },
   denial: () => tone(180, 0.16, 0.14, 130),
   tick: () => tone(880, 0.05, 0.05),
   thump: () => { tone(110, 0.35, 0.4, 45); noiseBurst(0.25, 300, 0.3, 'lowpass'); },
@@ -406,9 +408,16 @@ let flame, envelopeMesh;
   basket.position.y = 0.42; basket.castShadow = true; balloon.add(basket);
   const rimB = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.07, 8, 4), mat(0x6b4a2f, 1));
   rimB.rotation.x = Math.PI / 2; rimB.rotation.z = Math.PI / 4; rimB.position.y = 0.86; balloon.add(rimB);
-  for (const dx of [-0.62, 0.62]) {
+  for (const [i, dx] of [-0.62, 0.62].entries()) {
     const bag = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), mat(0xcbb26a, 1));
-    bag.scale.y = 1.25; bag.position.set(dx, 0.35, 0); bag.castShadow = true; balloon.add(bag);
+    bag.scale.y = 1.25; bag.position.set(dx, 0.35, 0); bag.castShadow = true;
+    bag.name = 'bag' + i; balloon.add(bag);
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.52), mat(0x8a6b45, 0.95));
+    crate.position.set(dx * 1.15, 0.95, 0.28); crate.rotation.y = 0.4; crate.castShadow = true;
+    crate.name = 'crate' + i; crate.visible = false; balloon.add(crate);
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.1, 0.56), mat(0x5f4630, 1));
+    strap.position.copy(crate.position); strap.rotation.y = 0.4; strap.name = 'crate' + i + 's';
+    strap.visible = false; balloon.add(strap);
   }
   const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.22, 0.34, 10),
     new THREE.MeshStandardMaterial({ color: 0xb08a3e, metalness: 0.75, roughness: 0.35 }));
@@ -460,18 +469,45 @@ function toast(msg, ms = 2600) {
   const el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), ms);
 }
+const windArrows = (w) => w === 0 ? '· still ·' : (w > 0 ? '→'.repeat(w) : '←'.repeat(-w));
 function gaugeHTML() {
   const winds = effectiveWinds(level, state.turnsUsed + 1);
+  const frontPending = level.front && state.turnsUsed + 1 < level.front.turn;
   let html = '';
   for (let alt = MAX_ALT; alt >= 1; alt--) {
     const w = winds[alt];
-    const arrows = w === 0 ? '· still ·' : (w > 0 ? '→'.repeat(w) : '←'.repeat(-w));
     const cls = w > 0 ? 'fair' : w < 0 ? 'foul' : '';
+    const preview = frontPending && level.front.winds[alt] !== w
+      ? `<span class="gauge-front">front: ${windArrows(level.front.winds[alt])}</span>` : '';
     html += `<div class="gauge-row${alt === state.alt ? ' current' : ''}">`
       + `<span class="gauge-alt">Layer ${alt}</span>`
-      + `<span class="gauge-wind ${cls}">${arrows}</span></div>`;
+      + `<span class="gauge-wind ${cls}">${windArrows(w)}</span>${preview}</div>`;
   }
   return html;
+}
+function systemsHTML() {
+  const chips = [];
+  if (level.ballast > 0)
+    chips.push(`<span class="system-chip">Ballast ×${state.ballast} — B drops a bag, rise gas-free</span>`);
+  if (level.front) {
+    const arrived = state.turnsUsed + 1 >= level.front.turn;
+    chips.push(arrived
+      ? '<span class="system-chip front arrived">The front has arrived — new air</span>'
+      : `<span class="system-chip front">Front on turn ${level.front.turn} — in ${level.front.turn - state.turnsUsed - 1} turns</span>`);
+  }
+  if (level.cargo === 'heavy')
+    chips.push('<span class="system-chip cargo">Heavy basket — burn 2 gas, vent 2 layers</span>');
+  return chips.join('');
+}
+function syncBalloonLoad() {
+  for (let i = 0; i < 2; i++) {
+    const bag = balloon.getObjectByName('bag' + i);
+    if (bag) bag.visible = state.ballast > i;
+    for (const n of ['crate' + i, 'crate' + i + 's']) {
+      const c = balloon.getObjectByName(n);
+      if (c) c.visible = level.cargo === 'heavy';
+    }
+  }
 }
 function refreshHUD() {
   $('plaque-title').textContent = level.name;
@@ -481,6 +517,11 @@ function refreshHUD() {
   $('plaque-gas').parentElement.classList.toggle('low', state.gas <= 1);
   $('plaque-turns').parentElement.classList.toggle('low', level.turns - state.turnsUsed <= 3);
   $('gauge').innerHTML = gaugeHTML();
+  $('systems').innerHTML = systemsHTML();
+  $('reading-bags').classList.toggle('hidden', !(level.ballast > 0));
+  $('plaque-bags').textContent = state.ballast;
+  $('btn-ballast').classList.toggle('hidden', !(level.ballast > 0));
+  syncBalloonLoad();
   $('hint').textContent = level.hint;
 }
 function refreshMenu() {
@@ -491,7 +532,8 @@ function refreshMenu() {
     b.className = 'meadow-card'; b.disabled = locked;
     b.innerHTML = `<div class="card-num">MEADOW ${ROMAN[i]}</div>`
       + `<div class="card-name">${locked ? 'Uncharted' : lv.name}</div>`
-      + `<div class="card-meta">${locked ? 'Land the one before it.' : `${lv.valley} · gas ${lv.gas} · ${lv.turns} turns`}</div>`
+      + `<div class="card-meta">${locked ? 'Land the one before it.' : `${lv.valley} · gas ${lv.gas} · ${lv.turns} turns`
+        + `${lv.ballast ? ' · ballast' : ''}${lv.front ? ' · front' : ''}${lv.cargo === 'heavy' ? ' · heavy' : ''}`}</div>`
       + (save.ranks[i] ? `<div class="card-rank">${save.ranks[i]}</div>` : '');
     b.addEventListener('click', () => { sfx.tick(); startLevel(i); });
     cards.appendChild(b);
@@ -544,8 +586,15 @@ function act(action) {
   anim = { from, to, t: 0, dur: 0.62, action, result: r };
   flame.visible = action === 'burn';
   if (action === 'burn') sfx.burn();
-  else if (action === 'vent') { sfx.vent(); burst(balloon.position.clone().add(new THREE.Vector3(0, 4.6, 0)), 16, 1.6, 0.7, 0xffffff); }
+  else if (action === 'ballast') {
+    sfx.ballast();
+    burst(balloon.position.clone().add(new THREE.Vector3(0, 0.2, 0)), 22, 1.2, -0.4, 0xcbb26a);
+  } else if (action === 'vent') { sfx.vent(); burst(balloon.position.clone().add(new THREE.Vector3(0, 4.6, 0)), 16, 1.6, 0.7, 0xffffff); }
   else sfx.drift();
+  if (level.front && state.turnsUsed === level.front.turn && state.phase === 'flying') {
+    sfx.front();
+    setTimeout(() => toast('The front arrives — the layers have shifted. Read the gauge anew.', 3200), 650);
+  }
   refreshHUD(); updatePennants(level, state.turnsUsed + 1);
 }
 function finishAnim() {
@@ -564,6 +613,7 @@ function finishAnim() {
     persist();
     $('complete-stamp').textContent = state.rank;
     $('complete-text').textContent = `${result.event} Gas to spare: ${state.gas}. `
+      + (level.ballast ? `Bags kept: ${state.ballast}. ` : '')
       + `Turns to spare: ${level.turns - state.turnsUsed}. Rank ${state.rank} — sealed in wax.`;
     $('btn-next').classList.toggle('hidden', levelIndex >= LEVELS.length - 1);
     setTimeout(() => setScreen('complete'), 650);
@@ -581,7 +631,7 @@ function finishAnim() {
 // ---------------- input ----------------
 const KEYMAP = {
   ArrowUp: 'burn', KeyW: 'burn', ArrowDown: 'vent', KeyS: 'vent',
-  ArrowRight: 'drift', Space: 'drift',
+  ArrowRight: 'drift', Space: 'drift', KeyB: 'ballast', ArrowLeft: 'ballast',
 };
 addEventListener('keydown', (e) => {
   if (e.code === 'Space') e.preventDefault();
@@ -600,6 +650,7 @@ function toggleMute() {
 $('btn-burn').addEventListener('click', () => act('burn'));
 $('btn-vent').addEventListener('click', () => act('vent'));
 $('btn-drift').addEventListener('click', () => act('drift'));
+$('btn-ballast').addEventListener('click', () => act('ballast'));
 $('btn-restart').addEventListener('click', () => startLevel(levelIndex));
 $('btn-pause').addEventListener('click', () => showOverlay(overlay === 'pause' ? null : 'pause'));
 $('btn-mute').addEventListener('click', toggleMute);
@@ -753,7 +804,8 @@ window.__aeronaut = {
     phase: anim ? 'animating' : state.phase,
     x: state.x, alt: state.alt, gas: state.gas, ballast: state.ballast,
     turnsUsed: state.turnsUsed, turnsLeft: level.turns - state.turnsUsed,
-    outcome: state.outcome, rank: state.rank,
+    outcome: state.outcome, rank: state.rank, cargo: level.cargo,
+    frontTurn: level.front ? level.front.turn : null,
     unlocked: save.unlocked, ranks: { ...save.ranks },
     settings: { ...settings },
     drawCalls: renderer.info.render.calls,
