@@ -1,12 +1,12 @@
 # The Aeronaut's Meadow
 
-A 3D balloon wind-layer puzzle over a morning valley, built with
-Three.js. Every layer of air runs its own way — burn to climb, vent
+A 3D balloon wind-layer puzzle over three valleys — morning,
+midday and dusk — built with Three.js. Every layer of air runs its own way — burn to climb, vent
 to sink, drift to hold — and set her down on the marked meadow.
 
 **Play:** https://namdev-muse.github.io/aeronauts-meadow/
 
-![Menu over the morning valley](docs/screenshots/menu-1280x720.png)
+![Menu over the valley](docs/screenshots/menu-1280x720.png)
 ![Riding the high air over the village](docs/screenshots/gameplay-1280x720.png)
 
 ## How to fly
@@ -26,7 +26,12 @@ Land inside the flagged meadow; spires, treetops, wet fields and
 the far hills all end the flight, by name. Ranks **S / A / B** are
 sealed in wax by the gas and turns you have to spare.
 
-## The meadows (v0.2.0)
+## The meadows (v0.3.0)
+
+Twelve meadows across three valleys, relit as the day turns:
+**The Morning Valley** (I–IV), **The Midday Downs** (V–VIII,
+brighter sun, longer flights) and **The Dusk Hollow** (IX–XII,
+low gold light, lit windows, lanterns on the meadow flags).
 
 1. **First Light Meadow** — the high air runs fast. Burn up, ride
    it, vent down onto the grass.
@@ -40,6 +45,18 @@ sealed in wax by the gas and turns you have to spare.
    beneath it; sink through the stillness.
 6. **The Backward Landing** — overshoot high, then vent into the
    back-wind and let it carry you home backward.
+7. **The Long Downs** — a long midday flight; the fastest air is
+   layer four, and the low air drags you back on the way down.
+8. **The Resting Field** — a wide field and a kind wind. Rest
+   here; the dusk is not so gentle.
+9. **The Lantern Meadow** — lanterns mark the grass. One layer
+   runs strong and fair, with still air above it.
+10. **The Twin Spires** — two spires guard the hollow; only the
+    high air clears both.
+11. **The Quiet Hollow** — wide grass and a still layer to sink
+    through, before the last light.
+12. **The Last Light** — overshoot past the spire, then let the
+    foul low air walk you backward onto the lanterns.
 
 Sealed in the chart for later valleys: ballast bags, the shifting
 front, and cargo weight — three systems that will bind together
@@ -54,7 +71,8 @@ before the last meadow.
   meadow reachable, and one-strategy bots fail every meadow.
 - ACES tone mapping, soft shadows, authored striped envelope,
   patchwork fields, hedgerows, village and spire, river, hills,
-  per-layer clouds, WebAudio burner/vent/landing synth.
+  per-layer clouds, three valley lightings (morning / midday /
+  dusk with lanterns), WebAudio burner/vent/landing synth.
 - Desktop-first; portrait stays playable without clipping.
 
 ## Tests

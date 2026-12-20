@@ -1,4 +1,4 @@
-/* The Aeronaut's Meadow v0.2.0 — parchment chart, brass gauge,
+/* The Aeronaut's Meadow v0.3.0 — parchment chart, brass gauge,
    rope-and-toggle buttons, wax-seal stamps. Custom-authored for
    this game; nothing here pastes into another game unchanged. */
 :root {
@@ -99,35 +99,35 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center;
 /* ---------- showpiece menu ---------- */
 #menu { position: fixed; inset: 0; z-index: 7; display: flex; align-items: center;
   padding: 24px clamp(18px, 5vw, 72px); pointer-events: none; }
-#menu-panel { pointer-events: auto; width: min(520px, 92vw); max-height: 94vh; overflow: auto;
+#menu-panel { pointer-events: auto; width: min(680px, 94vw); max-height: 94vh; overflow: auto;
   background: linear-gradient(165deg, rgba(247,236,205,.96), rgba(228,207,158,.96));
   border: 2.5px solid var(--brass); border-radius: 10px 26px 10px 26px;
   box-shadow: 0 24px 60px rgba(40,30,15,.45), inset 0 0 0 5px rgba(176,138,62,.22);
-  padding: 26px 36px 22px; animation: menu-in .65s cubic-bezier(.2,1.35,.35,1); }
+  padding: 18px 30px 14px; animation: menu-in .65s cubic-bezier(.2,1.35,.35,1); }
 @keyframes menu-in { from { transform: translateX(-46px) rotate(-1.2deg); opacity: 0; } }
 #menu-kicker { font-size: 11px; letter-spacing: .24em; white-space: nowrap; color: var(--crimson);
   font-weight: 700; text-align: center; }
-#menu-title { font-size: clamp(42px, 6vw, 64px); line-height: 1.02; text-align: center;
-  font-weight: 800; color: var(--ink); margin: 10px 0 8px;
+#menu-title { font-size: clamp(36px, 4.6vw, 50px); line-height: 1.02; white-space: nowrap; text-align: center;
+  font-weight: 800; color: var(--ink); margin: 8px 0 6px;
   text-shadow: 0 2px 0 rgba(217,178,100,.65); }
-#menu-sub { text-align: center; font-style: italic; font-size: 16.5px; line-height: 1.45;
-  color: #55432c; max-width: 42ch; margin: 0 auto 20px; }
-.seal-btn { display: block; width: 100%; padding: 15px 22px; font-size: 20px; font-weight: 800;
+#menu-sub { text-align: center; font-style: italic; font-size: 16px; line-height: 1.4;
+  color: #55432c; max-width: 54ch; margin: 0 auto 12px; }
+.seal-btn { display: block; width: 100%; padding: 13px 22px; font-size: 19px; font-weight: 800;
   letter-spacing: .02em; color: #fdf3d8; border: 2px solid #5f1712; border-radius: 999px;
   background: radial-gradient(ellipse at 50% 30%, #c0453c, var(--crimson-deep) 78%);
   box-shadow: 0 5px 0 #5f1712, 0 14px 28px rgba(124,31,26,.4);
   transition: transform .14s, filter .14s; }
 .seal-btn:hover { transform: translateY(-2px) scale(1.015); filter: brightness(1.08); }
 .seal-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #5f1712; }
-#meadow-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 6px; }
-.meadow-card { position: relative; text-align: left; padding: 10px 12px 9px; min-height: 92px;
+#meadow-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 4px; }
+.meadow-card { position: relative; text-align: left; padding: 8px 11px 7px; min-height: 74px;
   background: linear-gradient(170deg, #fdf6dd, var(--parchment-deep));
   border: 2px solid var(--rope); border-radius: 6px 16px 6px 16px; color: var(--ink);
   box-shadow: 0 5px 14px rgba(40,30,15,.22); transition: transform .14s, filter .14s; }
 .meadow-card:hover:not(:disabled) { transform: translateY(-3px) rotate(-.5deg); filter: brightness(1.05); }
 .meadow-card:disabled { opacity: .55; cursor: not-allowed; filter: sepia(.5); }
 .meadow-card .card-num { font-size: 11px; letter-spacing: .22em; color: var(--crimson); font-weight: 700; }
-.meadow-card .card-name { font-size: 16.5px; font-weight: 700; line-height: 1.15; margin: 3px 0; }
+.meadow-card .card-name { font-size: 15px; font-weight: 700; line-height: 1.15; margin: 3px 0; }
 .meadow-card .card-meta { font-size: 12px; font-style: italic; color: var(--slate); max-width: calc(100% - 38px); }
 .meadow-card .card-rank { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px;
   border-radius: 50%; display: flex; align-items: center; justify-content: center;
@@ -135,8 +135,8 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center;
   background: radial-gradient(circle at 38% 32%, #c0453c, var(--crimson-deep) 75%);
   box-shadow: inset 0 0 0 2px rgba(253,243,216,.45), 0 3px 8px rgba(124,31,26,.5);
   transform: rotate(-9deg); }
-#menu-actions { display: flex; gap: 10px; margin-top: 14px; }
-.chart-btn { flex: 1; padding: 11px 16px; font-size: 16px; font-weight: 700; color: var(--ink);
+#menu-actions { display: flex; gap: 10px; margin-top: 10px; }
+.chart-btn { flex: 1; padding: 9px 16px; font-size: 16px; font-weight: 700; color: var(--ink);
   background: linear-gradient(180deg, #fff8e6, var(--parchment-deep));
   border: 2px solid var(--rope); border-radius: 999px; box-shadow: 0 3px 0 var(--rope);
   transition: transform .12s, filter .12s; }
@@ -184,7 +184,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center;
   .rope-btn kbd { display: none; }
   #menu { padding: 14px; align-items: flex-end; }
   #menu-panel { padding: 22px 20px 18px; }
-  #meadow-cards { grid-template-columns: 1fr; }
+  #meadow-cards { grid-template-columns: repeat(2, 1fr); }
   .meadow-card { min-height: 0; }
   .overlay.docked { justify-content: center; padding: 14px; align-items: flex-end; }
   #toast { bottom: 150px; }

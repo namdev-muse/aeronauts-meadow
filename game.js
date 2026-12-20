@@ -1,12 +1,12 @@
-// The Aeronaut's Meadow v0.2.0 — 3D balloon wind-layer puzzle.
+// The Aeronaut's Meadow v0.3.0 — 3D balloon wind-layer puzzle.
 // One readable verb: choose your air. Burn / vent / drift in
 // discrete taps; altitude changes first, then that layer's wind
 // carries you. The brass gauge, pennants and cloud streaks show
 // every layer's wind — never a trajectory oracle: where you will
-// finish is the player's own reckoning. Morning valley, cream and
-// crimson envelope, parchment chart, wax-seal ranks. Zero neon.
+// finish is the player's own reckoning. Three valleys relit as the day
+// turns — morning, midday, dusk — cream and crimson envelope, parchment chart, wax-seal ranks. Zero neon.
 import * as THREE from 'three';
-import { VERSION, LEVELS, MAX_ALT, initialState, applyAction, effectiveWinds } from './physics.js?v=0.2.0';
+import { VERSION, LEVELS, MAX_ALT, initialState, applyAction, effectiveWinds } from './physics.js?v=0.3.0';
 
 const CELL = 2;                       // world units per grid cell
 const altY = (alt) => 1.15 + alt * 2.0;
@@ -102,16 +102,62 @@ scene.add(sun); scene.add(sun.target);
 const rim = new THREE.DirectionalLight(0xbcd4e8, 0.55);
 rim.position.set(30, 14, -26); scene.add(rim);
 
-// Dawn sky dome (canvas gradient).
-{
+// Sky dome (canvas gradient), repainted per valley as the day turns.
+const skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false });
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(220, 24, 16), skyMat));
+function paintSky(stops) {
   const c = document.createElement('canvas'); c.width = 4; c.height = 256;
   const g = c.getContext('2d'); const grad = g.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#5d94c2'); grad.addColorStop(0.45, '#a8c8de');
-  grad.addColorStop(0.72, '#f2c184'); grad.addColorStop(1, '#f9e0b0');
+  for (const [at, col] of stops) grad.addColorStop(at, col);
   g.fillStyle = grad; g.fillRect(0, 0, 4, 256);
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(220, 24, 16),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), side: THREE.BackSide, fog: false }));
-  scene.add(sky);
+  if (skyMat.map) skyMat.map.dispose();
+  skyMat.map = new THREE.CanvasTexture(c); skyMat.needsUpdate = true;
+}
+// Three valleys, one day: morning gold, midday bright, dusk lanterns.
+const THEMES = {
+  'The Morning Valley': {
+    sky: [[0, '#4d84b8'], [0.45, '#93bcd8'], [0.72, '#f0bc7e'], [1, '#f9e0b0']],
+    fog: 0xe6dcc2, fogNear: 95, fogFar: 230, exposure: 1.12,
+    sun: 0xffdfae, sunI: 2.6, sunPos: [-28, 38, 22],
+    hemiSky: 0xfff2d8, hemiGround: 0x6f7f52, hemiI: 0.95, rim: 0xbcd4e8, rimI: 0.55,
+    fieldTint: 0xf7ead2, hillTint: 0xffffff, cloud: 0xffffff, cloudGlow: 0x777777,
+    windowGlow: 0.85, discGlow: 0.25, lanterns: false,
+  },
+  'The Midday Downs': {
+    sky: [[0, '#2f6fb4'], [0.45, '#7db9e2'], [0.75, '#b8dfee'], [1, '#e8f0d0']],
+    fog: 0xd8e8d2, fogNear: 110, fogFar: 260, exposure: 1.18,
+    sun: 0xfff4dc, sunI: 3.0, sunPos: [-14, 52, 26],
+    hemiSky: 0xeaf6ff, hemiGround: 0x7d9a58, hemiI: 1.05, rim: 0xd6ecff, rimI: 0.5,
+    fieldTint: 0xffffff, hillTint: 0xe8f4ff, cloud: 0xffffff, cloudGlow: 0x999999,
+    windowGlow: 0.35, discGlow: 0.18, lanterns: false,
+  },
+  'The Dusk Hollow': {
+    sky: [[0, '#232f57'], [0.42, '#5d4678'], [0.7, '#c9663f'], [1, '#f2a65a']],
+    fog: 0x9a7268, fogNear: 80, fogFar: 210, exposure: 1.06,
+    sun: 0xff9a52, sunI: 2.0, sunPos: [-44, 16, 20],
+    hemiSky: 0x8a7ab0, hemiGround: 0x4d4a3a, hemiI: 0.62, rim: 0xffc38a, rimI: 0.7,
+    fieldTint: 0xd8ae88, hillTint: 0xd8c2e8, cloud: 0xf2c4a8, cloudGlow: 0x664455,
+    windowGlow: 1.7, discGlow: 0.65, lanterns: true,
+  },
+};
+let theme = THEMES['The Morning Valley'];
+const windowMats = [];
+function applyTheme(valleyName) {
+  theme = THEMES[valleyName] || THEMES['The Morning Valley'];
+  paintSky(theme.sky);
+  scene.fog.color.set(theme.fog); scene.fog.near = theme.fogNear; scene.fog.far = theme.fogFar;
+  renderer.toneMappingExposure = theme.exposure;
+  sun.color.set(theme.sun); sun.intensity = theme.sunI;
+  hemi.color.set(theme.hemiSky); hemi.groundColor.set(theme.hemiGround); hemi.intensity = theme.hemiI;
+  rim.color.set(theme.rim); rim.intensity = theme.rimI;
+  if (valley.userData.fields) valley.userData.fields.material.color.set(theme.fieldTint);
+  if (valley.userData.hills) valley.userData.hills.forEach((m) => m.color.set(theme.hillTint).multiply(
+    new THREE.Color(m.userData.base)));
+  if (typeof cloudMesh !== 'undefined') {
+    cloudMesh.material.color.set(theme.cloud);
+    cloudMesh.material.emissive.set(theme.cloudGlow);
+  }
+  for (const m of windowMats) m.emissiveIntensity = theme.windowGlow;
 }
 const mat = (color, rough = 0.9) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.02 });
 
@@ -129,7 +175,7 @@ const valley = new THREE.Group(); scene.add(valley);
     fields.setColorAt(i, palette[Math.floor(srand() * palette.length)]);
     i++;
   }
-  fields.receiveShadow = true; valley.add(fields);
+  fields.receiveShadow = true; valley.add(fields); valley.userData.fields = fields;
 }
 { // hedgerows along field seams
   const geo = new THREE.BoxGeometry(CELL, 0.55, 0.4);
@@ -156,6 +202,8 @@ const valley = new THREE.Group(); scene.add(valley);
 }
 { // distant blue hills + far ridge
   const hillMat = mat(0x6688a8, 1), hillMat2 = mat(0x86a8c2, 1);
+  hillMat.userData.base = 0x6688a8; hillMat2.userData.base = 0x86a8c2;
+  valley.userData.hills = [hillMat, hillMat2];
   [[-38, -52, 34, 15], [-4, -58, 44, 19], [34, -54, 38, 16], [66, -50, 30, 12]].forEach(([x, z, r, h], i) => {
     const hill = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), i % 2 ? hillMat2 : hillMat);
     hill.position.set(x, h / 2 - 1.5, z); hill.rotation.y = srand() * 3; valley.add(hill);
@@ -184,7 +232,7 @@ function house(x, z, s, wall, roof) {
   chim.position.set(0.7, 2.7, 0.3); g.add(chim);
   const win = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.55),
     new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffb84d, emissiveIntensity: 0.85 }));
-  win.position.set(-0.55, 0.95, 1.01); g.add(win);
+  win.position.set(-0.55, 0.95, 1.01); g.add(win); windowMats.push(win.material);
   const win2 = win.clone(); win2.position.x = 0.55; g.add(win2);
   g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = (srand() - 0.5) * 0.5;
   valley.add(g); return g;
@@ -196,12 +244,13 @@ function house(x, z, s, wall, roof) {
 let meadowGroup = null;
 const pennants = [];   // mast pennants per layer (wind truth in world)
 function buildMeadow(level) {
+  applyTheme(level.valley);
   if (meadowGroup) { scene.remove(meadowGroup); }
   meadowGroup = new THREE.Group(); pennants.length = 0;
   // landing meadow: cream ring, gold disc, corner pennant flags
   const mx = cellX((level.meadow[0] + level.meadow[1]) / 2);
   const disc = new THREE.Mesh(new THREE.CircleGeometry(1.55, 36),
-    new THREE.MeshStandardMaterial({ color: 0xe9d98a, roughness: 0.85, emissive: 0x8a6d1f, emissiveIntensity: 0.25 }));
+    new THREE.MeshStandardMaterial({ color: 0xe9d98a, roughness: 0.85, emissive: 0x8a6d1f, emissiveIntensity: theme.discGlow }));
   disc.rotation.x = -Math.PI / 2; disc.position.set(mx, 0.06, 0); disc.receiveShadow = true;
   meadowGroup.add(disc);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.09, 8, 40), mat(0xfdf3d8, 0.7));
@@ -213,6 +262,13 @@ function buildMeadow(level) {
       new THREE.MeshStandardMaterial({ color: 0x9e2b25, side: THREE.DoubleSide, roughness: 0.8 }));
     flag.position.set(mx + dx + 0.44, 2.05, dz); meadowGroup.add(flag);
     pennants.push({ mesh: flag, layer: 1, baseX: mx + dx });
+    if (theme.lanterns) { // dusk: a lit lantern hangs on each flag pole
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10),
+        new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffa63d, emissiveIntensity: 2.2 }));
+      lamp.position.set(mx + dx, 1.78, dz); meadowGroup.add(lamp);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.24, 8), mat(0x46525e, 0.9));
+      cap.position.set(mx + dx, 2.02, dz); meadowGroup.add(cap);
+    }
   }
   // obstacles in the flight line (z=0): church spire / great tree
   for (const o of level.obstacles) {
@@ -233,7 +289,7 @@ function buildMeadow(level) {
       orb.position.y = topY + 2.35; g.add(orb);
       const win = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1.1),
         new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffb84d, emissiveIntensity: 0.9 }));
-      win.position.set(0, 3.4, 0.76); g.add(win);
+      win.position.set(0, 3.4, 0.76); g.add(win); windowMats.push(win.material);
       g.position.set(cellX(o.x), 0, 0); meadowGroup.add(g);
     } else {
       const g = new THREE.Group();
@@ -435,7 +491,7 @@ function refreshMenu() {
     b.className = 'meadow-card'; b.disabled = locked;
     b.innerHTML = `<div class="card-num">MEADOW ${ROMAN[i]}</div>`
       + `<div class="card-name">${locked ? 'Uncharted' : lv.name}</div>`
-      + `<div class="card-meta">${locked ? 'Land the meadow before it to chart this one.' : `${lv.valley} · gas ${lv.gas} · ${lv.turns} turns`}</div>`
+      + `<div class="card-meta">${locked ? 'Land the one before it.' : `${lv.valley} · gas ${lv.gas} · ${lv.turns} turns`}</div>`
       + (save.ranks[i] ? `<div class="card-rank">${save.ranks[i]}</div>` : '');
     b.addEventListener('click', () => { sfx.tick(); startLevel(i); });
     cards.appendChild(b);
@@ -676,7 +732,7 @@ function animate() {
   }
   camera.position.add(shake);
   camera.lookAt(camTarget);
-  sun.position.set(balloon.position.x - 28, 38, 22);
+  sun.position.set(balloon.position.x + theme.sunPos[0], theme.sunPos[1], theme.sunPos[2]);
   sun.target.position.set(balloon.position.x, 0, 0);
   renderer.render(scene, camera);
 }

@@ -1,6 +1,8 @@
 {
-  "description": "The Aeronaut's Meadow — a 3D balloon wind-layer puzzle over a morning valley. Choose your air, ride the layers, set down on the meadow.",
-  "devDependencies": { "playwright-core": "^1.49.0" },
+  "description": "The Aeronaut's Meadow \u2014 a 3D balloon wind-layer puzzle over three valleys. Choose your air, ride the layers, set down on the meadow.",
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  },
   "license": "MIT",
   "name": "aeronauts-meadow",
   "private": true,
@@ -14,5 +16,5 @@
     "test": "node tests/smoke.js && node tests/bot.js && node tests/tail-check.js"
   },
   "type": "module",
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

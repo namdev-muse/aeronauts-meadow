@@ -1,11 +1,11 @@
-// The Aeronaut's Meadow v0.2.0 — deterministic pure simulation.
+// The Aeronaut's Meadow v0.3.0 — deterministic pure simulation.
 // No DOM, no Math.random in the sim. One readable verb: choose your
 // air. Each tap (burn / vent / drift) changes altitude first, then
 // that layer's wind carries the balloon. Land by venting to the
 // ground inside the marked meadow. The wind in every layer is shown
 // to the player (flags, cloud streaks, brass gauge) — where you will
 // finish is never shown: no landing oracle.
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 export const MAX_ALT = 6;
 export const ACTIONS = ['burn', 'vent', 'drift', 'ballast'];
 
@@ -62,7 +62,7 @@ export const LEVELS = [
     rankS: 5, rankA: 3,
   },
   {
-    name: 'The Counted Bottle', valley: 'The Morning Valley',
+    name: 'The Counted Bottle', valley: 'The Midday Downs',
     hint: 'One fair layer again, with still air beneath it. Sink through the still layer and the back-wind below will not steal so much.',
     start: { x: 0, alt: 1 }, gas: 4, turns: 16,
     winds: [0, -2, -1, 0, 2, -1, -3],
@@ -72,12 +72,72 @@ export const LEVELS = [
     rankS: 5, rankA: 3,
   },
   {
-    name: 'The Backward Landing', valley: 'The Morning Valley',
+    name: 'The Backward Landing', valley: 'The Midday Downs',
     hint: 'Do not aim at the meadow — overshoot it high, then vent into the back-wind and let it carry you home backward.',
     start: { x: 0, alt: 2 }, gas: 3, turns: 15,
     winds: [0, -2, -2, 1, 3, 3, 2],
     meadow: [14, 14], minX: -6, maxX: 28,
     obstacles: [{ x: 10, height: 3, kind: 'spire' }, { x: 16, height: 1, kind: 'tree' }],
+    ballast: 0, front: null, cargo: 'standard',
+    rankS: 6, rankA: 4,
+  },
+  {
+    name: 'The Long Downs', valley: 'The Midday Downs',
+    hint: 'A long flight over the downs. The fastest air is layer four — climb past it and the wind slackens; the low air will drag you back on the way down.',
+    start: { x: 0, alt: 2 }, gas: 4, turns: 18,
+    winds: [0, -2, -1, 2, 3, 1, -2],
+    meadow: [20, 20], minX: -6, maxX: 32,
+    obstacles: [{ x: 9, height: 3, kind: 'spire' }, { x: 16, height: 1, kind: 'tree' }],
+    ballast: 0, front: null, cargo: 'standard',
+    rankS: 8, rankA: 5,
+  },
+  {
+    name: 'The Resting Field', valley: 'The Midday Downs',
+    hint: 'A wide field and a kind wind — rest your reckoning here. The dusk valleys ahead are not so gentle.',
+    start: { x: 0, alt: 2 }, gas: 4, turns: 16,
+    winds: [0, -1, 1, 2, 3, 2, 1],
+    meadow: [18, 19], minX: -6, maxX: 32,
+    obstacles: [{ x: 10, height: 2, kind: 'spire' }, { x: 15, height: 1, kind: 'tree' }],
+    ballast: 0, front: null, cargo: 'standard',
+    rankS: 8, rankA: 5,
+  },
+  {
+    name: 'The Lantern Meadow', valley: 'The Dusk Hollow',
+    hint: 'Lanterns mark the meadow now. One layer runs strong and fair — find it, and mind the still air above it.',
+    start: { x: 0, alt: 1 }, gas: 3, turns: 16,
+    winds: [0, -1, 1, 3, 2, 0, -2],
+    meadow: [15, 15], minX: -6, maxX: 28,
+    obstacles: [{ x: 8, height: 2, kind: 'spire' }, { x: 13, height: 1, kind: 'tree' }],
+    ballast: 0, front: null, cargo: 'standard',
+    rankS: 6, rankA: 3,
+  },
+  {
+    name: 'The Twin Spires', valley: 'The Dusk Hollow',
+    hint: 'Two spires guard the hollow, and only the high air clears both. Spend your gas getting up there — then count the descent.',
+    start: { x: 0, alt: 2 }, gas: 4, turns: 17,
+    winds: [0, -2, -1, 1, 3, 3, -1],
+    meadow: [19, 19], minX: -6, maxX: 32,
+    obstacles: [{ x: 8, height: 3, kind: 'spire' }, { x: 15, height: 3, kind: 'spire' }],
+    ballast: 0, front: null, cargo: 'standard',
+    rankS: 6, rankA: 3,
+  },
+  {
+    name: 'The Quiet Hollow', valley: 'The Dusk Hollow',
+    hint: 'A quiet field before the last light. Wide grass, a still layer to sink through — breathe, aeronaut.',
+    start: { x: 0, alt: 2 }, gas: 3, turns: 16,
+    winds: [0, -1, 0, 2, 3, 1, -1],
+    meadow: [16, 17], minX: -6, maxX: 30,
+    obstacles: [{ x: 11, height: 2, kind: 'spire' }],
+    ballast: 0, front: null, cargo: 'standard',
+    rankS: 6, rankA: 3,
+  },
+  {
+    name: 'The Last Light', valley: 'The Dusk Hollow',
+    hint: 'The last light of the chart. Overshoot high past the spire, then let the foul low air walk you backward onto the lanterns.',
+    start: { x: 0, alt: 2 }, gas: 3, turns: 17,
+    winds: [0, -2, -2, 1, 3, 1, -3],
+    meadow: [16, 16], minX: -6, maxX: 32,
+    obstacles: [{ x: 10, height: 3, kind: 'spire' }, { x: 19, height: 1, kind: 'tree' }],
     ballast: 0, front: null, cargo: 'standard',
     rankS: 6, rankA: 4,
   },
