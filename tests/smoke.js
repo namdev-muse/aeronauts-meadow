@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.2.0 — sim smoke tests: core verb, named
+// The Aeronaut's Meadow v0.3.0 — sim smoke tests: core verb, named
 // free denials, landing/crash/overshoot, ranks, and the three depth
 // systems defined + binding in physics.js (sealed in the UI at M1).
 import { VERSION, LEVELS, MAX_ALT, initialState, applyAction, effectiveWinds, solve } from '../physics.js';
@@ -14,8 +14,12 @@ const run = (level, actions) => {
   return { s, last };
 };
 
-check('version 0.2.0', VERSION === '0.2.0');
-check('six meadows at M2', LEVELS.length === 6);
+check('version 0.3.0', VERSION === '0.3.0');
+check('twelve meadows at M3', LEVELS.length === 12);
+check('three valleys of four (morning/midday/dusk)',
+  LEVELS.slice(0, 4).every((l) => l.valley === 'The Morning Valley')
+  && LEVELS.slice(4, 8).every((l) => l.valley === 'The Midday Downs')
+  && LEVELS.slice(8).every((l) => l.valley === 'The Dusk Hollow'));
 check('ground wind is still everywhere', LEVELS.every((l) => l.winds[0] === 0));
 check('meadows are narrow (1-2 cells)', LEVELS.every((l) => l.meadow[1] - l.meadow[0] <= 1));
 
@@ -80,7 +84,7 @@ check('meadows are narrow (1-2 cells)', LEVELS.every((l) => l.meadow[1] - l.mead
 }
 
 // Depth systems: defined, binding, sealed at M1 (levels carry none).
-check('M2 meadows seal depth systems (no ballast/front/heavy)',
+check('M3 meadows seal depth systems (no ballast/front/heavy)',
   LEVELS.every((l) => !l.ballast && !l.front && l.cargo === 'standard'));
 {
   // (a) ballast: rises without gas, spends a bag, changes outcome.
@@ -117,8 +121,29 @@ check('M2 meadows seal depth systems (no ballast/front/heavy)',
   check('Meadow V intended line lands rank S', v.outcome === 'landed' && v.rank === 'S' && v.x === 10, JSON.stringify(v));
   const vi = run(LEVELS[5], ['burn','drift','burn','drift','drift','drift','drift','vent','vent','vent','vent']).s;
   check('Meadow VI backward landing lands rank S', vi.outcome === 'landed' && vi.rank === 'S' && vi.x === 14, JSON.stringify(vi));
-  check('Meadow IV meadow is the 2-cell one', LEVELS[3].meadow[1] - LEVELS[3].meadow[0] === 1
-    && LEVELS.every((l, i) => i === 3 || l.meadow[0] === l.meadow[1]));
+  check('wide meadows are IV, VIII, XI (rest fields)', LEVELS.every((l, i) =>
+    (l.meadow[1] - l.meadow[0] === 1) === [3, 7, 10].includes(i)));
+}
+
+// M3 meadows VII-XII: intended (counted) lines land at rank S.
+{
+  const lines = [
+    [6, ['burn','burn','drift','drift','drift','drift','vent','drift','drift','vent','vent','vent'], 20],
+    [7, ['burn','burn','drift','drift','drift','vent','drift','vent','vent','vent'], null],
+    [8, ['burn','burn','drift','drift','drift','vent','drift','drift','vent','vent'], 15],
+    [9, ['burn','burn','drift','drift','drift','drift','drift','vent','drift','drift','vent','vent','vent'], 19],
+    [10, ['burn','burn','drift','drift','vent','drift','drift','vent','vent','vent'], null],
+    [11, ['burn','burn','drift','drift','drift','drift','drift','vent','vent','vent','vent'], 16],
+  ];
+  for (const [i, line, x] of lines) {
+    const { s } = run(LEVELS[i], line);
+    check(`Meadow ${i + 1} (${LEVELS[i].name}) intended line lands rank S`,
+      s.outcome === 'landed' && s.rank === 'S' && (x === null || s.x === x), JSON.stringify(s));
+  }
+  // XII really overshoots then walks backward: peak x past the meadow.
+  let s = initialState(LEVELS[11]); let peak = -99;
+  for (const a of lines[5][1]) { s = applyAction(LEVELS[11], s, a).state; peak = Math.max(peak, s.x); }
+  check('Meadow XII overshoots the meadow before the backward walk', peak > 16 && s.x === 16, `peak ${peak}`);
 }
 
 console.log(`smoke: ${passed} passed, ${failed} failed`);

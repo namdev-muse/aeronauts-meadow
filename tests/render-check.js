@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.2.0 — headless render check: menu over
+// The Aeronaut's Meadow v0.3.0 — headless render check: menu over
 // the live valley, real keys fly Meadow I to a landing, named fail,
 // deep links, pause/settings accessibility, draw-call budget, and
 // the size sweep (1280x720 / 2560x1080 / 1080x2340).
@@ -17,13 +17,17 @@ async function actAndWait(page, action) {
 const { page, errors, goto, shot, close } = await launchGame({ width: 1280, height: 720 });
 try {
   await goto();
-  check('hook version 0.2.0', await page.evaluate(() => window.__aeronaut.version) === '0.2.0');
+  check('hook version 0.3.0', await page.evaluate(() => window.__aeronaut.version) === '0.3.0');
   check('menu over live scene', await page.evaluate(() =>
     window.__aeronaut.state().screen === 'menu'
     && !document.getElementById('menu').classList.contains('hidden')));
-  check('six meadow cards, later meadows locked', await page.evaluate(() => {
+  check('twelve meadow cards, later meadows locked', await page.evaluate(() => {
     const cards = [...document.querySelectorAll('.meadow-card')];
-    return cards.length === 6 && !cards[0].disabled && cards.slice(1).every((c) => c.disabled);
+    return cards.length === 12 && !cards[0].disabled && cards.slice(1).every((c) => c.disabled);
+  }));
+  check('menu cards fit the panel without scrolling at 720p', await page.evaluate(() => {
+    const panel = document.getElementById('menu-panel');
+    return panel.scrollHeight <= panel.clientHeight + 2;
   }));
   check('continue action names Meadow I', await page.evaluate(() =>
     document.getElementById('btn-continue').textContent.includes('Meadow I')));
@@ -144,6 +148,33 @@ try {
   const vi = await page.evaluate(() => window.__aeronaut.state());
   check('Meadow VI backward landing lands rank S', vi.outcome === 'landed' && vi.rank === 'S' && vi.x === 14,
     JSON.stringify(vi));
+  // Midday + dusk valleys relit: VIII (midday) and IX (dusk lanterns).
+  await goto('?level=8&unlock=1');
+  check('deep link ?level=8 (Resting Field, Midday Downs)', await page.evaluate(() =>
+    window.__aeronaut.state().levelIndex === 7
+    && document.getElementById('plaque-sub').textContent.includes('Midday Downs')));
+  await page.waitForTimeout(800);
+  await shot(path.join(SHOTS, 'meadow8-midday-1280x720.png'));
+  await goto('?level=9&unlock=1');
+  check('deep link ?level=9 (Lantern Meadow, Dusk Hollow)', await page.evaluate(() =>
+    window.__aeronaut.state().levelIndex === 8
+    && document.getElementById('plaque-sub').textContent.includes('Dusk Hollow')));
+  await page.waitForTimeout(800);
+  await shot(path.join(SHOTS, 'meadow9-dusk-1280x720.png'));
+  // Meadow XII end to end: overshoot high, backward walk to the lanterns.
+  await goto('?level=12&unlock=1');
+  check('deep link ?level=12 (The Last Light)', await page.evaluate(() =>
+    window.__aeronaut.state().levelIndex === 11
+    && document.getElementById('plaque-title').textContent.includes('Last Light')));
+  await page.waitForTimeout(700);
+  await shot(path.join(SHOTS, 'meadow12-dusk-1280x720.png'));
+  for (const a of ['burn', 'burn', 'drift', 'drift', 'drift', 'drift', 'drift',
+    'vent', 'vent', 'vent']) await actAndWait(page, a);
+  await shot(path.join(SHOTS, 'meadow12-descent.png'));
+  await actAndWait(page, 'vent');
+  const xii = await page.evaluate(() => window.__aeronaut.state());
+  check('Meadow XII last light lands rank S', xii.outcome === 'landed' && xii.rank === 'S' && xii.x === 16,
+    JSON.stringify(xii));
   await goto('?level=4&unlock=1');
   await page.waitForTimeout(700);
   await shot(path.join(SHOTS, 'meadow4-1280x720.png'));
