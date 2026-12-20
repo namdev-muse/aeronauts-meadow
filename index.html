@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Aeronaut's Meadow</title>
+<meta name="description" content="A 3D balloon wind-layer puzzle over a morning valley. Choose your air, ride the layers, and set down on the meadow.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=0.1.0">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="scene"></div>
+<div id="vignette"></div>
+
+<!-- HUD: parchment chart plaque with brass layer gauge -->
+<header id="hud" class="hidden">
+  <div id="plaque">
+    <div id="plaque-head">
+      <div>
+        <div id="plaque-title">First Light Meadow</div>
+        <div id="plaque-sub">The Morning Valley</div>
+      </div>
+      <div id="plaque-readings">
+        <div class="reading"><span class="reading-label">Gas</span><span id="plaque-gas">3</span></div>
+        <div class="reading"><span class="reading-label">Turns</span><span id="plaque-turns">13</span></div>
+      </div>
+    </div>
+    <div id="gauge" aria-label="Wind in each air layer"></div>
+    <div id="sealed">
+      <span class="sealed-chip" title="Sealed in the chart — a later valley opens this.">? Ballast</span>
+      <span class="sealed-chip" title="Sealed in the chart — a later valley opens this.">? The Front</span>
+      <span class="sealed-chip" title="Sealed in the chart — a later valley opens this.">? Cargo</span>
+    </div>
+  </div>
+  <div id="hint"></div>
+</header>
+
+<div id="toast" class="hidden" role="status"></div>
+
+<!-- Controls: rope-and-toggle bar -->
+<nav id="controls" class="hidden">
+  <button id="btn-vent" class="rope-btn" title="Vent — sink one layer (Down / S)">
+    <svg viewBox="0 0 24 24"><path d="M12 3v13M6 11l6 6 6-6"/></svg><span>Vent</span><kbd>↓</kbd>
+  </button>
+  <button id="btn-drift" class="rope-btn" title="Drift — hold this layer (Right / Space)">
+    <svg viewBox="0 0 24 24"><path d="M3 12h13M11 6l6 6-6 6"/></svg><span>Drift</span><kbd>→</kbd>
+  </button>
+  <button id="btn-burn" class="rope-btn primary" title="Burn — rise one layer, costs gas (Up / W)">
+    <svg viewBox="0 0 24 24"><path d="M12 21V8M6 13l6-6 6 6"/></svg><span>Burn</span><kbd>↑</kbd>
+  </button>
+  <div class="controls-sep"></div>
+  <button id="btn-restart" class="icon-btn" title="Fly it again (R)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2.3 5.6M4 20v-5h5"/></svg></button>
+  <button id="btn-pause" class="icon-btn" title="Pause (P)"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+  <button id="btn-mute" class="icon-btn" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4zM16 9c1.2 1.6 1.2 4.4 0 6"/></svg></button>
+  <button id="btn-menu" class="icon-btn" title="Back to the chart"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+</nav>
+
+<!-- Showpiece menu over the live valley -->
+<section id="menu">
+  <div id="menu-panel">
+    <div id="menu-kicker">A BALLOONIST'S CHART OF THE MORNING VALLEY</div>
+    <h1 id="menu-title">The Aeronaut's<br>Meadow</h1>
+    <p id="menu-sub">Every layer of air runs its own way. Burn to climb, vent to sink,
+      drift to hold — and set her down on the marked meadow.</p>
+    <button id="btn-continue" class="seal-btn">Take Flight — Meadow I</button>
+    <div id="meadow-cards"></div>
+    <div id="menu-actions">
+      <button id="btn-how" class="chart-btn">How to Fly</button>
+      <button id="btn-settings" class="chart-btn">Settings</button>
+    </div>
+  </div>
+</section>
+
+<section id="howto" class="overlay hidden">
+  <div class="parchment-card">
+    <h2>How to Fly</h2>
+    <p><b>One verb: choose your air.</b> Each tap is one turn. Your altitude
+      changes first — then the wind in that layer carries you.</p>
+    <ul class="how-list">
+      <li><kbd>↑</kbd>/<kbd>W</kbd> <b>Burn</b> — rise one layer. Costs one gas.</li>
+      <li><kbd>↓</kbd>/<kbd>S</kbd> <b>Vent</b> — sink one layer. Vent to the ground to land.</li>
+      <li><kbd>→</kbd>/<kbd>Space</kbd> <b>Drift</b> — hold your layer and ride its wind.</li>
+      <li><kbd>R</kbd> fly it again (free) · <kbd>P</kbd> pause · <kbd>M</kbd> mute.</li>
+    </ul>
+    <p>The brass gauge, the pennants and the cloud streaks all tell the truth
+      about every layer's wind. Where you will finish is your own reckoning —
+      the chart never draws it for you.</p>
+    <p>Land inside the flagged meadow. Spires, treetops, wet fields and the
+      far hills all end the flight, by name.</p>
+    <button class="seal-btn overlay-close" data-close="howto">Back to the Chart</button>
+  </div>
+</section>
+
+<section id="settings" class="overlay hidden">
+  <div class="parchment-card">
+    <h2>Settings</h2>
+    <label class="set-row"><span>Camera shake</span>
+      <input id="set-shake" type="range" min="0" max="100" value="60"></label>
+    <label class="set-row"><span>Reduce flashing</span>
+      <input id="set-flash" type="checkbox"></label>
+    <label class="set-row"><span>Sound</span>
+      <input id="set-sound" type="checkbox" checked></label>
+    <label class="set-row"><span>Volume</span>
+      <input id="set-volume" type="range" min="0" max="100" value="80"></label>
+    <button class="seal-btn overlay-close" data-close="settings">Done</button>
+  </div>
+</section>
+
+<section id="pause" class="overlay hidden">
+  <div class="parchment-card">
+    <h2>Held on the Wind</h2>
+    <p>The valley waits. The chart keeps your place.</p>
+    <button id="btn-resume" class="seal-btn">Resume the Flight</button>
+    <button id="btn-pause-restart" class="chart-btn">Fly It Again</button>
+    <button id="btn-pause-menu" class="chart-btn">Back to the Chart</button>
+  </div>
+</section>
+
+<section id="complete" class="overlay docked hidden">
+  <div class="parchment-card result-card" id="complete-card">
+    <div id="complete-stamp" class="wax-stamp">S</div>
+    <h2 id="complete-title">Down on the Meadow</h2>
+    <p id="complete-text"></p>
+    <button id="btn-next" class="seal-btn">Next Meadow</button>
+    <button id="btn-retry" class="chart-btn">Fly It Again</button>
+    <button id="btn-complete-menu" class="chart-btn">Back to the Chart</button>
+  </div>
+</section>
+
+<section id="fail" class="overlay docked hidden">
+  <div class="parchment-card result-card" id="fail-card">
+    <div id="fail-stamp" class="wax-stamp broken">✕</div>
+    <h2 id="fail-title">The Flight Ends</h2>
+    <p id="fail-text"></p>
+    <button id="btn-fail-retry" class="seal-btn">Fly It Again — R</button>
+    <button id="btn-fail-menu" class="chart-btn">Back to the Chart</button>
+  </div>
+</section>
+
+<script type="module" src="game.js?v=0.1.0"></script>
+</body>
+</html>
