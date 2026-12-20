@@ -579,7 +579,7 @@ function act(action) {
   if (overlay === 'pause' || paused) { toast('Held on the wind — press P to resume.'); sfx.denial(); return; }
   if (anim) { toast('She is still answering the last order — a breath, aeronaut.'); sfx.denial(); return; }
   const r = applyAction(level, state, action);
-  if (r.denial) { toast(r.denial); sfx.denial(); return; }
+  if (r.denial) { toast(r.denial, 3400); sfx.denial(); return; }
   const from = balloon.position.clone();
   state = r.state;
   const to = new THREE.Vector3(cellX(state.x), altY(state.alt) - 0.85, 0);
