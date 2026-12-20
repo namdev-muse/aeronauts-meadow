@@ -1,5 +1,33 @@
 # Devlog — The Aeronaut's Meadow
 
+## v0.4.0 — The depth systems bind (M4)
+
+Ballast, the shifting front and cargo weight unseal and bind into
+meadows V–XII — each taught alone in the Midday Downs, then
+combined through the dusk, all three together at The Last Light.
+
+- **Ballast (V The Counted Bottle)** — drop a sandbag (B) to rise
+  gas-free. Finite against the bottle, and the rank wax now counts
+  bags kept, so spending one is a real decision (X can keep one).
+- **The front (VI The Shifting Front)** — on its named turn the
+  layers shift. The brass gauge previews the incoming air per
+  layer, a chart chip counts down, pennants/clouds flip with it,
+  and a toast + gust mark its arrival. Committing early to one
+  layer is punished; planning the descent into the new air is the
+  skill.
+- **Cargo (VII The Heavy Basket)** — heavy basket: burn costs two
+  gas, vent drops two layers, skipping foul air a light basket
+  must sink through. Crates ride visibly on the basket; sandbags
+  vanish as they are dropped.
+- Combinations: VIII ballast+front (rest), IX front+heavy,
+  X ballast+heavy, XI ballast+front (quiet), XII all three with a
+  height-4 spire only layer five clears — save a bag for it.
+- Proof, not promises: the BFS solver certifies all twelve, and
+  ablation tests prove removing any bound system (no ballast / no
+  front / standard cargo) makes its meadow unwinnable. One-strategy
+  bots (now including always-ballast) fail all twelve; seeded
+  random including ballast wins under 8% everywhere.
+
 ## v0.3.0 — Twelve meadows, three valleys (M3)
 
 The chart now holds twelve meadows across three valleys, relit in
