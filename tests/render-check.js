@@ -1,0 +1,158 @@
+// The Aeronaut's Meadow v0.1.0 — headless render check: menu over
+// the live valley, real keys fly Meadow I to a landing, named fail,
+// deep links, pause/settings accessibility, draw-call budget, and
+// the size sweep (1280x720 / 2560x1080 / 1080x2340).
+import path from 'node:path';
+import { launchGame, makeChecker, GAME_DIR } from './browser-harness.js';
+
+const { check, summary } = makeChecker('render-check');
+const SHOTS = path.join(GAME_DIR, 'docs', 'screenshots');
+
+async function actAndWait(page, action) {
+  await page.evaluate((a) => window.__aeronaut.act(a), action);
+  await page.waitForFunction(
+    () => window.__aeronaut.state().phase !== 'animating', null, { timeout: 15000 });
+}
+
+const { page, errors, goto, shot, close } = await launchGame({ width: 1280, height: 720 });
+try {
+  await goto();
+  check('hook version 0.1.0', await page.evaluate(() => window.__aeronaut.version) === '0.1.0');
+  check('menu over live scene', await page.evaluate(() =>
+    window.__aeronaut.state().screen === 'menu'
+    && !document.getElementById('menu').classList.contains('hidden')));
+  check('three meadow cards, later meadows locked', await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('.meadow-card')];
+    return cards.length === 3 && !cards[0].disabled && cards[1].disabled && cards[2].disabled;
+  }));
+  check('continue action names Meadow I', await page.evaluate(() =>
+    document.getElementById('btn-continue').textContent.includes('Meadow I')));
+  await page.waitForTimeout(900);
+  await shot(path.join(SHOTS, 'menu-1280x720.png'));
+
+  // Start Meadow I with a real click; fly the intended line with
+  // real keys: burn burn drift drift drift vent vent vent vent.
+  await page.click('.meadow-card');
+  await page.waitForTimeout(600);
+  check('meadow I started', await page.evaluate(() =>
+    window.__aeronaut.state().screen === 'playing'
+    && window.__aeronaut.state().phase === 'flying'));
+  check('brass gauge shows six layers, current marked', await page.evaluate(() =>
+    document.querySelectorAll('.gauge-row').length === 6
+    && !!document.querySelector('.gauge-row.current')));
+  check('sealed depth chips visible', await page.evaluate(() =>
+    document.getElementById('sealed').textContent.includes('? Ballast')
+    && document.getElementById('sealed').textContent.includes('? Cargo')));
+  check('SVG icons render (no blank glyph buttons)', await page.evaluate(() =>
+    ['btn-burn', 'btn-vent', 'btn-drift', 'btn-restart', 'btn-pause']
+      .every((id) => document.getElementById(id).querySelector('svg'))));
+  await shot(path.join(SHOTS, 'gameplay-1280x720.png'));
+  for (const key of ['ArrowUp', 'ArrowUp']) {
+    await page.keyboard.press(key);
+    await page.waitForFunction(
+      () => window.__aeronaut.state().phase !== 'animating', null, { timeout: 15000 });
+  }
+  const afterBurns = await page.evaluate(() => window.__aeronaut.state());
+  check('two burns: layer 4, x=5, gas 1', afterBurns.alt === 4 && afterBurns.x === 5 && afterBurns.gas === 1,
+    JSON.stringify(afterBurns));
+  await shot(path.join(SHOTS, 'motion-1-burn.png'));
+  for (const a of ['drift', 'drift', 'drift', 'vent', 'vent', 'vent']) await actAndWait(page, a);
+  await shot(path.join(SHOTS, 'motion-2-descent.png'));
+  await actAndWait(page, 'vent');
+  const landed = await page.evaluate(() => window.__aeronaut.state());
+  check('landed on the meadow, rank S', landed.outcome === 'landed' && landed.rank === 'S' && landed.x === 18,
+    JSON.stringify(landed));
+  check('meadow II unlocked', landed.unlocked >= 2);
+  await page.waitForFunction(
+    () => window.__aeronaut.state().screen === 'complete', null, { timeout: 10000 });
+  await page.waitForTimeout(900);
+  check('wax stamp shows S clear of text', await page.evaluate(() => {
+    const stamp = document.getElementById('complete-stamp').getBoundingClientRect();
+    const text = document.getElementById('complete-text').getBoundingClientRect();
+    const overlap = !(stamp.right < text.left || stamp.left > text.right
+      || stamp.bottom < text.top || stamp.top > text.bottom);
+    return document.getElementById('complete-stamp').textContent === 'S' && !overlap;
+  }));
+  await shot(path.join(SHOTS, 'complete-1280x720.png'));
+
+  // Named fail: vent straight down short of the meadow.
+  await goto('?level=1&unlock=1');
+  await actAndWait(page, 'vent');
+  await actAndWait(page, 'vent');
+  const failed = await page.evaluate(() => window.__aeronaut.state());
+  check('outside landing named as fail', failed.outcome === 'outside', JSON.stringify(failed));
+  await page.waitForFunction(
+    () => window.__aeronaut.state().screen === 'fail', null, { timeout: 10000 });
+  await page.waitForTimeout(700);
+  check('fail card names the meadow mark', await page.evaluate(() =>
+    document.getElementById('fail-text').textContent.includes('chart mark 18')));
+  await shot(path.join(SHOTS, 'fail-1280x720.png'));
+  // Denial is free and named: burn the bottle dry, burn again.
+  await goto('?level=3&unlock=1');
+  check('deep link ?level=3 (Headwind Sandwich)', await page.evaluate(() =>
+    window.__aeronaut.state().levelIndex === 2
+    && document.getElementById('plaque-title').textContent.includes('Headwind')));
+  await actAndWait(page, 'burn');
+  await actAndWait(page, 'burn');
+  await page.keyboard.press('ArrowUp');
+  await page.waitForTimeout(300);
+  const denied = await page.evaluate(() => window.__aeronaut.state());
+  const toastText = await page.evaluate(() =>
+    document.getElementById('toast').classList.contains('hidden')
+      ? '' : document.getElementById('toast').textContent);
+  check('empty-gas burn denied by name, free', denied.gas === 0 && denied.turnsUsed === 2
+    && toastText.includes('gas bottle is empty'),
+    JSON.stringify(denied) + ' toast=' + toastText);
+  await shot(path.join(SHOTS, 'meadow3-1280x720.png'));
+  const drawCalls = await page.evaluate(() => window.__aeronaut.state().drawCalls);
+  check('draw calls within budget (<400)', drawCalls > 0 && drawCalls < 400, drawCalls);
+
+  // Deep link Meadow II + pause/settings accessibility toggles.
+  await goto('?level=2&unlock=1');
+  check('deep link ?level=2 (Spire Crossing)', await page.evaluate(() =>
+    window.__aeronaut.state().levelIndex === 1
+    && document.getElementById('plaque-title').textContent.includes('Spire')));
+  await page.keyboard.press('p');
+  check('pause overlay', await page.evaluate(() =>
+    window.__aeronaut.state().overlay === 'pause' && window.__aeronaut.state().paused));
+  await page.keyboard.press('p');
+  await page.evaluate(() => window.__aeronaut.showOverlay('settings'));
+  await page.evaluate(() => {
+    const flash = document.getElementById('set-flash');
+    flash.checked = true; flash.dispatchEvent(new Event('change'));
+    const shake = document.getElementById('set-shake');
+    shake.value = 0; shake.dispatchEvent(new Event('input'));
+  });
+  check('accessibility toggles apply (flash on, shake 0)', await page.evaluate(() => {
+    const s = window.__aeronaut.state().settings;
+    return s.flash === true && s.shake === 0;
+  }));
+  await page.evaluate(() => window.__aeronaut.showOverlay(null));
+  await page.waitForTimeout(700);
+  await shot(path.join(SHOTS, 'meadow2-1280x720.png'));
+  check('no console errors (1280x720)', errors.length === 0, errors.join(' | '));
+} finally {
+  await close();
+}
+
+// Size sweep: controls + plaque must not clip at ultrawide/portrait.
+for (const [w, h] of [[2560, 1080], [1080, 2340]]) {
+  const s = await launchGame({ width: w, height: h });
+  try {
+    await s.goto('?level=2&unlock=1');
+    await s.page.waitForTimeout(800);
+    const ok = await s.page.evaluate(() => {
+      const c = document.getElementById('controls').getBoundingClientRect();
+      const plaque = document.getElementById('plaque').getBoundingClientRect();
+      return c.left >= -2 && c.right <= innerWidth + 2 && c.bottom <= innerHeight + 2
+        && plaque.left >= 0 && plaque.top >= 0 && plaque.right <= innerWidth + 2;
+    });
+    check(`controls + plaque inside ${w}x${h}`, ok);
+    await s.shot(path.join(SHOTS, `gameplay-${w}x${h}.png`));
+    check(`no console errors (${w}x${h})`, s.errors.length === 0, s.errors.join(' | '));
+  } finally {
+    await s.close();
+  }
+}
+
+process.exit(summary() ? 1 : 0);
