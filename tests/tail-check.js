@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.4.0 — tail check: version strings agree,
+// The Aeronaut's Meadow v0.5.0 — tail check: version strings agree,
 // no placeholder text, required files, README link + controls,
 // no neon leakage, depth systems unsealed, no oracle.
 import fs from 'node:fs';
@@ -13,16 +13,16 @@ const check = (name, cond, extra) => {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 };
 const pkg = JSON.parse(read('package.json'));
-check('package version 0.4.0', pkg.version === '0.4.0');
+check('package version 0.5.0', pkg.version === '0.5.0');
 for (const f of ['index.html', 'style.css', 'game.js', 'physics.js', 'README.md',
   'LICENSE', 'favicon.svg', 'docs/DEVLOG.md', 'tests/smoke.js', 'tests/bot.js',
   'tests/render-check.js', 'tests/browser-harness.js', 'tests/screenshots.js',
   'tests/tail-check.js']) {
   check('exists ' + f, fs.existsSync(path.join(DIR, f)));
 }
-check('physics VERSION matches', read('physics.js').includes("VERSION = '0.4.0'"));
-check('game header version', read('game.js').includes("Aeronaut's Meadow v0.4.0"));
-check('index cache-busts 0.4.0', read('index.html').includes('?v=0.4.0'));
+check('physics VERSION matches', read('physics.js').includes("VERSION = '0.5.0'"));
+check('game header version', read('game.js').includes("Aeronaut's Meadow v0.5.0"));
+check('index cache-busts 0.5.0', read('index.html').includes('?v=0.5.0'));
 check('three pinned 0.160.0', read('index.html').includes('three@0.160.0'));
 const all = ['index.html', 'game.js', 'style.css', 'README.md'].map(read).join('\n');
 check('no TODO/placeholder/lorem', !/TODO|FIXME|lorem|placeholder/i.test(all));
@@ -30,7 +30,7 @@ check('no neon naming', !/neon/i.test(all.replace(/no neon|zero neon/gi, '')));
 check('README live link', read('README.md').includes('https://namdev-muse.github.io/aeronauts-meadow/'));
 check('README controls', /Burn/.test(read('README.md')) && /Vent/.test(read('README.md'))
   && /Drift/.test(read('README.md')));
-check('DEVLOG v0.4.0 entry', read('docs/DEVLOG.md').includes('v0.4.0'));
+check('DEVLOG v0.5.0 entry', read('docs/DEVLOG.md').includes('v0.5.0'));
 check('README lists twelve meadows', ['First Light Meadow', 'The Spire Crossing',
   'The Headwind Sandwich', 'The Two Flags', 'The Counted Bottle',
   'The Shifting Front', 'The Heavy Basket', 'The Resting Field',

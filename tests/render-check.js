@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.4.0 — headless render check: menu over
+// The Aeronaut's Meadow v0.5.0 — headless render check: menu over
 // the live valley, real keys fly Meadow I to a landing, named fail,
 // deep links, pause/settings accessibility, draw-call budget, and
 // the size sweep (1280x720 / 2560x1080 / 1080x2340).
@@ -17,7 +17,7 @@ async function actAndWait(page, action) {
 const { page, errors, goto, shot, close } = await launchGame({ width: 1280, height: 720 });
 try {
   await goto();
-  check('hook version 0.4.0', await page.evaluate(() => window.__aeronaut.version) === '0.4.0');
+  check('hook version 0.5.0', await page.evaluate(() => window.__aeronaut.version) === '0.5.0');
   check('menu over live scene', await page.evaluate(() =>
     window.__aeronaut.state().screen === 'menu'
     && !document.getElementById('menu').classList.contains('hidden')));
@@ -51,15 +51,19 @@ try {
     ['btn-burn', 'btn-vent', 'btn-drift', 'btn-restart', 'btn-pause']
       .every((id) => document.getElementById(id).querySelector('svg'))));
   await shot(path.join(SHOTS, 'gameplay-1280x720.png'));
-  for (const key of ['ArrowUp', 'ArrowUp']) {
-    await page.keyboard.press(key);
-    await page.waitForFunction(
-      () => window.__aeronaut.state().phase !== 'animating', null, { timeout: 15000 });
-  }
+  await page.keyboard.press('ArrowUp');
+  await page.waitForTimeout(300);
+  check('burner flame lit mid-burn', await page.evaluate(() =>
+    window.__aeronaut.state().flameLit === true));
+  await shot(path.join(SHOTS, 'motion-1-burn.png'));
+  await page.waitForFunction(
+    () => window.__aeronaut.state().phase !== 'animating', null, { timeout: 15000 });
+  await page.keyboard.press('ArrowUp');
+  await page.waitForFunction(
+    () => window.__aeronaut.state().phase !== 'animating', null, { timeout: 15000 });
   const afterBurns = await page.evaluate(() => window.__aeronaut.state());
   check('two burns: layer 4, x=5, gas 1', afterBurns.alt === 4 && afterBurns.x === 5 && afterBurns.gas === 1,
     JSON.stringify(afterBurns));
-  await shot(path.join(SHOTS, 'motion-1-burn.png'));
   for (const a of ['drift', 'drift', 'drift', 'vent', 'vent', 'vent']) await actAndWait(page, a);
   await shot(path.join(SHOTS, 'motion-2-descent.png'));
   await actAndWait(page, 'vent');
@@ -69,7 +73,8 @@ try {
   check('meadow II unlocked', landed.unlocked >= 2);
   await page.waitForFunction(
     () => window.__aeronaut.state().screen === 'complete', null, { timeout: 10000 });
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1800);
+  await shot(path.join(SHOTS, 'complete-1280x720.png'));
   check('wax stamp shows S clear of text', await page.evaluate(() => {
     const stamp = document.getElementById('complete-stamp').getBoundingClientRect();
     const text = document.getElementById('complete-text').getBoundingClientRect();
@@ -77,7 +82,6 @@ try {
       || stamp.bottom < text.top || stamp.top > text.bottom);
     return document.getElementById('complete-stamp').textContent === 'S' && !overlap;
   }));
-  await shot(path.join(SHOTS, 'complete-1280x720.png'));
 
   // Named fail: vent straight down short of the meadow.
   await goto('?level=1&unlock=1');
@@ -144,6 +148,10 @@ try {
   await shot(path.join(SHOTS, 'meadow5-ballast-1280x720.png'));
   for (const a of ['burn', 'burn']) await actAndWait(page, a);
   await page.keyboard.press('b');
+  await page.waitForTimeout(350);
+  check('dropped sandbag falls in the world', await page.evaluate(() =>
+    window.__aeronaut.state().bagFalling === true));
+  await shot(path.join(SHOTS, 'motion-3-ballast.png'));
   await page.waitForFunction(
     () => window.__aeronaut.state().phase !== 'animating', null, { timeout: 15000 });
   const afterBag = await page.evaluate(() => window.__aeronaut.state());
@@ -196,6 +204,15 @@ try {
     && document.getElementById('plaque-title').textContent.includes('Last Light')));
   await page.waitForTimeout(700);
   await shot(path.join(SHOTS, 'meadow12-dusk-1280x720.png'));
+  check('plaque readings + gauge marker stay inside the plaque (XII)', await page.evaluate(() => {
+    const plaque = document.getElementById('plaque').getBoundingClientRect();
+    const readings = [...document.querySelectorAll('#plaque-readings .reading:not(.hidden)')];
+    const you = document.querySelector('.gauge-you');
+    return readings.length === 3
+      && readings.every((r) => { const b = r.getBoundingClientRect();
+        return b.left >= plaque.left - 1 && b.right <= plaque.right + 1; })
+      && !!you && you.getBoundingClientRect().right <= plaque.right + 1;
+  }));
   check('Meadow XII binds all three systems in the chart', await page.evaluate(() => {
     const t = document.getElementById('systems').textContent;
     return t.includes('Ballast') && t.includes('Front on turn 7') && t.includes('Heavy basket');
@@ -203,7 +220,11 @@ try {
   for (const a of ['burn', 'ballast', 'drift', 'drift', 'drift', 'ballast',
     'vent', 'vent']) await actAndWait(page, a);
   await shot(path.join(SHOTS, 'meadow12-descent.png'));
-  await actAndWait(page, 'vent');
+  await page.evaluate(() => window.__aeronaut.act('vent'));
+  await page.waitForFunction(
+    () => window.__aeronaut.state().phase !== 'animating', null, { timeout: 15000 });
+  await page.waitForTimeout(160);
+  await shot(path.join(SHOTS, 'motion-4-landing.png'));
   const xii = await page.evaluate(() => window.__aeronaut.state());
   check('Meadow XII last light lands rank S', xii.outcome === 'landed' && xii.rank === 'S' && xii.x === 15,
     JSON.stringify(xii));
