@@ -1,5 +1,26 @@
 # Devlog — The Aeronaut's Meadow
 
+## v0.2.0 — Six meadows in the morning valley (M2)
+
+Three more Morning Valley meadows combine the taught ideas in new
+compositions, and the chart now holds six cards.
+
+- **The Two Flags** — the first wide (two-cell) meadow, but the
+  church spire stands in the fair road and treetops guard the
+  descent.
+- **The Counted Bottle** — one fair layer again, with a still
+  layer beneath it: sinking through still air means the back-wind
+  below steals less of your landing.
+- **The Backward Landing** — the meadow is not the aim point.
+  Overshoot it high, vent into the back-wind, and let the low air
+  carry you home backward onto the grass.
+- Solver certifies all six meadows; one-strategy bots fail all
+  six; seeded random wins under 0.25% on every meadow. Rank
+  thresholds are set from the measured score distribution of every
+  winning line, so S means the counted line, not a lucky one.
+- Menu/result-card polish: kicker on one line, no stray scrollbar
+  on the wax-seal cards, six cards fit the chart.
+
 ## v0.1.0 — First chart of the morning valley (M1)
 
 The fifty-seventh game in the rolling sprint, and the third 3D game
