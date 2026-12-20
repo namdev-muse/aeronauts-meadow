@@ -1,5 +1,33 @@
 # Devlog — The Aeronaut's Meadow
 
+## v0.3.0 — Twelve meadows, three valleys (M3)
+
+The chart now holds twelve meadows across three valleys, relit in
+the world as the day turns: The Morning Valley (I–IV, gold dawn),
+The Midday Downs (V–VIII, brighter sun, longer flights) and The
+Dusk Hollow (IX–XII, low gold light, lit windows, lanterns hung
+on the meadow flags). Sawtooth pacing: a peak, a rest field, then
+the dusk climbs to The Last Light.
+
+- **The Long Downs** — the longest flight yet; layer four is the
+  fast road, the air above it slackens, and the low layers drag
+  you backward on the descent.
+- **The Resting Field** — a wide two-flag meadow and a kind wind,
+  a breath before the dusk.
+- **The Lantern Meadow** — dusk opens: one strong fair layer,
+  still air above it, lanterns on the flags.
+- **The Twin Spires** — two church spires in the flight line;
+  only the high air clears both, and the descent must be counted.
+- **The Quiet Hollow** — wide grass, a still layer to sink
+  through. The rest before the climax.
+- **The Last Light** — overshoot high past the spire, then let
+  the foul low air walk you backward onto the lanterns.
+- Solver certifies all twelve meadows; one-strategy bots fail all
+  twelve; seeded random wins at most 0.42% on any meadow. Rank
+  thresholds set from the measured score distribution of every
+  winning line.
+- Menu chart grows to twelve cards (4×3) over the live valley.
+
 ## v0.2.0 — Six meadows in the morning valley (M2)
 
 Three more Morning Valley meadows combine the taught ideas in new
