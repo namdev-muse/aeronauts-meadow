@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.3.0 — headless render check: menu over
+// The Aeronaut's Meadow v0.4.0 — headless render check: menu over
 // the live valley, real keys fly Meadow I to a landing, named fail,
 // deep links, pause/settings accessibility, draw-call budget, and
 // the size sweep (1280x720 / 2560x1080 / 1080x2340).
@@ -17,7 +17,7 @@ async function actAndWait(page, action) {
 const { page, errors, goto, shot, close } = await launchGame({ width: 1280, height: 720 });
 try {
   await goto();
-  check('hook version 0.3.0', await page.evaluate(() => window.__aeronaut.version) === '0.3.0');
+  check('hook version 0.4.0', await page.evaluate(() => window.__aeronaut.version) === '0.4.0');
   check('menu over live scene', await page.evaluate(() =>
     window.__aeronaut.state().screen === 'menu'
     && !document.getElementById('menu').classList.contains('hidden')));
@@ -44,9 +44,9 @@ try {
   check('brass gauge shows six layers, current marked', await page.evaluate(() =>
     document.querySelectorAll('.gauge-row').length === 6
     && !!document.querySelector('.gauge-row.current')));
-  check('sealed depth chips visible', await page.evaluate(() =>
-    document.getElementById('sealed').textContent.includes('? Ballast')
-    && document.getElementById('sealed').textContent.includes('? Cargo')));
+  check('no system chips or ballast button in Meadow I (plain air)', await page.evaluate(() =>
+    document.getElementById('systems').textContent === ''
+    && document.getElementById('btn-ballast').classList.contains('hidden')));
   check('SVG icons render (no blank glyph buttons)', await page.evaluate(() =>
     ['btn-burn', 'btn-vent', 'btn-drift', 'btn-restart', 'btn-pause']
       .every((id) => document.getElementById(id).querySelector('svg'))));
@@ -134,20 +134,48 @@ try {
   await page.evaluate(() => window.__aeronaut.showOverlay(null));
   await page.waitForTimeout(700);
   await shot(path.join(SHOTS, 'meadow2-1280x720.png'));
-  // Meadow VI deep link: fly the backward landing end to end.
-  await goto('?level=6&unlock=1');
-  check('deep link ?level=6 (Backward Landing)', await page.evaluate(() =>
-    window.__aeronaut.state().levelIndex === 5
-    && document.getElementById('plaque-title').textContent.includes('Backward')));
+  // Meadow V: ballast taught — button + chip + bags reading, B key drops.
+  await goto('?level=5&unlock=1');
+  check('deep link ?level=5 (Counted Bottle, ballast bound)', await page.evaluate(() =>
+    window.__aeronaut.state().levelIndex === 4 && window.__aeronaut.state().ballast === 1
+    && !document.getElementById('btn-ballast').classList.contains('hidden')
+    && document.getElementById('systems').textContent.includes('Ballast')));
   await page.waitForTimeout(700);
-  await shot(path.join(SHOTS, 'meadow6-1280x720.png'));
-  for (const a of ['burn', 'drift', 'burn', 'drift', 'drift', 'drift', 'drift',
-    'vent', 'vent', 'vent']) await actAndWait(page, a);
+  await shot(path.join(SHOTS, 'meadow5-ballast-1280x720.png'));
+  for (const a of ['burn', 'burn']) await actAndWait(page, a);
+  await page.keyboard.press('b');
+  await page.waitForFunction(
+    () => window.__aeronaut.state().phase !== 'animating', null, { timeout: 15000 });
+  const afterBag = await page.evaluate(() => window.__aeronaut.state());
+  check('B drops ballast: layer 4, bag spent, gas untouched by the drop',
+    afterBag.alt === 4 && afterBag.ballast === 0 && afterBag.gas === 0, JSON.stringify(afterBag));
+  for (const a of ['drift', 'drift', 'vent', 'vent', 'vent']) await actAndWait(page, a);
+  await actAndWait(page, 'vent');
+  const v = await page.evaluate(() => window.__aeronaut.state());
+  check('Meadow V ballast line lands rank S', v.outcome === 'landed' && v.rank === 'S' && v.x === 8,
+    JSON.stringify(v));
+  // Meadow VI: the front — countdown chip + gauge preview, then arrival.
+  await goto('?level=6&unlock=1');
+  check('deep link ?level=6 (Shifting Front, countdown + preview)', await page.evaluate(() =>
+    window.__aeronaut.state().levelIndex === 5 && window.__aeronaut.state().frontTurn === 6
+    && document.getElementById('systems').textContent.includes('Front on turn 6')
+    && document.querySelector('.gauge-front') !== null
+    && document.getElementById('plaque-title').textContent.includes('Shifting Front')));
+  await page.waitForTimeout(700);
+  await shot(path.join(SHOTS, 'meadow6-front-1280x720.png'));
+  for (const a of ['burn', 'burn', 'drift', 'drift', 'drift', 'vent', 'vent', 'vent']) await actAndWait(page, a);
   await shot(path.join(SHOTS, 'meadow6-descent.png'));
   await actAndWait(page, 'vent');
   const vi = await page.evaluate(() => window.__aeronaut.state());
-  check('Meadow VI backward landing lands rank S', vi.outcome === 'landed' && vi.rank === 'S' && vi.x === 14,
+  check('Meadow VI front line lands rank S', vi.outcome === 'landed' && vi.rank === 'S' && vi.x === 10,
     JSON.stringify(vi));
+  // Meadow VII: heavy cargo chip + two-layer vent.
+  await goto('?level=7&unlock=1');
+  check('deep link ?level=7 (Heavy Basket, cargo chip)', await page.evaluate(() =>
+    window.__aeronaut.state().cargo === 'heavy'
+    && document.getElementById('systems').textContent.includes('Heavy basket')));
+  await page.waitForTimeout(700);
+  await shot(path.join(SHOTS, 'meadow7-heavy-1280x720.png'));
   // Midday + dusk valleys relit: VIII (midday) and IX (dusk lanterns).
   await goto('?level=8&unlock=1');
   check('deep link ?level=8 (Resting Field, Midday Downs)', await page.evaluate(() =>
@@ -161,19 +189,23 @@ try {
     && document.getElementById('plaque-sub').textContent.includes('Dusk Hollow')));
   await page.waitForTimeout(800);
   await shot(path.join(SHOTS, 'meadow9-dusk-1280x720.png'));
-  // Meadow XII end to end: overshoot high, backward walk to the lanterns.
+  // Meadow XII end to end: all three systems bind.
   await goto('?level=12&unlock=1');
   check('deep link ?level=12 (The Last Light)', await page.evaluate(() =>
     window.__aeronaut.state().levelIndex === 11
     && document.getElementById('plaque-title').textContent.includes('Last Light')));
   await page.waitForTimeout(700);
   await shot(path.join(SHOTS, 'meadow12-dusk-1280x720.png'));
-  for (const a of ['burn', 'burn', 'drift', 'drift', 'drift', 'drift', 'drift',
-    'vent', 'vent', 'vent']) await actAndWait(page, a);
+  check('Meadow XII binds all three systems in the chart', await page.evaluate(() => {
+    const t = document.getElementById('systems').textContent;
+    return t.includes('Ballast') && t.includes('Front on turn 7') && t.includes('Heavy basket');
+  }));
+  for (const a of ['burn', 'ballast', 'drift', 'drift', 'drift', 'ballast',
+    'vent', 'vent']) await actAndWait(page, a);
   await shot(path.join(SHOTS, 'meadow12-descent.png'));
   await actAndWait(page, 'vent');
   const xii = await page.evaluate(() => window.__aeronaut.state());
-  check('Meadow XII last light lands rank S', xii.outcome === 'landed' && xii.rank === 'S' && xii.x === 16,
+  check('Meadow XII last light lands rank S', xii.outcome === 'landed' && xii.rank === 'S' && xii.x === 15,
     JSON.stringify(xii));
   await goto('?level=4&unlock=1');
   await page.waitForTimeout(700);

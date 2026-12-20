@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.3.0 — sim smoke tests: core verb, named
+// The Aeronaut's Meadow v0.4.0 — sim smoke tests: core verb, named
 // free denials, landing/crash/overshoot, ranks, and the three depth
 // systems defined + binding in physics.js (sealed in the UI at M1).
 import { VERSION, LEVELS, MAX_ALT, initialState, applyAction, effectiveWinds, solve } from '../physics.js';
@@ -14,7 +14,7 @@ const run = (level, actions) => {
   return { s, last };
 };
 
-check('version 0.3.0', VERSION === '0.3.0');
+check('version 0.4.0', VERSION === '0.4.0');
 check('twelve meadows at M3', LEVELS.length === 12);
 check('three valleys of four (morning/midday/dusk)',
   LEVELS.slice(0, 4).every((l) => l.valley === 'The Morning Valley')
@@ -83,9 +83,18 @@ check('meadows are narrow (1-2 cells)', LEVELS.every((l) => l.meadow[1] - l.mead
     `${sLine.rank}/${aLine.rank}`);
 }
 
-// Depth systems: defined, binding, sealed at M1 (levels carry none).
-check('M3 meadows seal depth systems (no ballast/front/heavy)',
-  LEVELS.every((l) => !l.ballast && !l.front && l.cargo === 'standard'));
+// Depth systems bound at M4: I-IV plain, V ballast, VI front,
+// VII heavy taught alone, VIII-XII combinations, XII all three.
+check('M4 binding map (teach alone, then combine)',
+  LEVELS.slice(0, 4).every((l) => !l.ballast && !l.front && l.cargo === 'standard')
+  && LEVELS[4].ballast > 0 && !LEVELS[4].front && LEVELS[4].cargo === 'standard'
+  && !LEVELS[5].ballast && LEVELS[5].front && LEVELS[5].cargo === 'standard'
+  && !LEVELS[6].ballast && !LEVELS[6].front && LEVELS[6].cargo === 'heavy'
+  && LEVELS[11].ballast > 0 && LEVELS[11].front && LEVELS[11].cargo === 'heavy');
+check('every bound system is required (ablation has no win)',
+  LEVELS.every((l) => (!l.ballast || solve(l, { allowBallast: false }) === null)
+    && (!l.front || solve({ ...l, front: null }) === null)
+    && (l.cargo !== 'heavy' || solve({ ...l, cargo: 'standard' }) === null)));
 {
   // (a) ballast: rises without gas, spends a bag, changes outcome.
   const lv = { ...LEVELS[2], ballast: 1, gas: 0 };
@@ -112,38 +121,34 @@ check('M3 meadows seal depth systems (no ballast/front/heavy)',
     solve({ ...LEVELS[2], cargo: 'heavy' }) === null);
 }
 
-// M2 meadows: intended lines land at rank S; the wide meadow is
-// two cells; the backward landing really descends against the wind.
-{
-  const iv = run(LEVELS[3], ['drift','burn','drift','burn','drift','vent','drift','vent','vent','vent']).s;
-  check('Meadow IV intended line lands rank S in the two flags', iv.outcome === 'landed' && iv.rank === 'S' && iv.x >= 16 && iv.x <= 17, JSON.stringify(iv));
-  const v = run(LEVELS[4], ['burn','burn','burn','drift','drift','drift','drift','drift','drift','vent','vent','vent','vent']).s;
-  check('Meadow V intended line lands rank S', v.outcome === 'landed' && v.rank === 'S' && v.x === 10, JSON.stringify(v));
-  const vi = run(LEVELS[5], ['burn','drift','burn','drift','drift','drift','drift','vent','vent','vent','vent']).s;
-  check('Meadow VI backward landing lands rank S', vi.outcome === 'landed' && vi.rank === 'S' && vi.x === 14, JSON.stringify(vi));
-  check('wide meadows are IV, VIII, XI (rest fields)', LEVELS.every((l, i) =>
-    (l.meadow[1] - l.meadow[0] === 1) === [3, 7, 10].includes(i)));
-}
-
-// M3 meadows VII-XII: intended (counted) lines land at rank S.
+// M2-M4 meadows IV-XII: intended (counted) lines land at rank S.
 {
   const lines = [
-    [6, ['burn','burn','drift','drift','drift','drift','vent','drift','drift','vent','vent','vent'], 20],
-    [7, ['burn','burn','drift','drift','drift','vent','drift','vent','vent','vent'], null],
-    [8, ['burn','burn','drift','drift','drift','vent','drift','drift','vent','vent'], 15],
-    [9, ['burn','burn','drift','drift','drift','drift','drift','vent','drift','drift','vent','vent','vent'], 19],
-    [10, ['burn','burn','drift','drift','vent','drift','drift','vent','vent','vent'], null],
-    [11, ['burn','burn','drift','drift','drift','drift','drift','vent','vent','vent','vent'], 16],
+    [3, ['drift','burn','drift','burn','drift','vent','drift','vent','vent','vent'], null],
+    [4, ['burn','burn','ballast','drift','drift','vent','vent','vent','vent'], 8],
+    [5, ['burn','burn','drift','drift','drift','vent','vent','vent','vent'], 10],
+    [6, ['burn','burn','drift','drift','drift','drift','vent','vent'], 14],
+    [7, ['burn','ballast','drift','drift','drift','vent','vent','vent','vent'], 13],
+    [8, ['burn','burn','drift','drift','vent','vent'], 11],
+    [9, ['burn','ballast','drift','drift','drift','drift','vent','vent'], 15],
+    [10, ['burn','ballast','drift','drift','drift','vent','vent','vent','vent'], 11],
+    [11, ['burn','ballast','drift','drift','drift','ballast','vent','vent','vent'], 15],
   ];
   for (const [i, line, x] of lines) {
     const { s } = run(LEVELS[i], line);
     check(`Meadow ${i + 1} (${LEVELS[i].name}) intended line lands rank S`,
       s.outcome === 'landed' && s.rank === 'S' && (x === null || s.x === x), JSON.stringify(s));
   }
-  // XII really overshoots then walks backward: peak x past the meadow.
-  let s = initialState(LEVELS[11]); let peak = -99;
-  for (const a of lines[5][1]) { s = applyAction(LEVELS[11], s, a).state; peak = Math.max(peak, s.x); }
-  check('Meadow XII overshoots the meadow before the backward walk', peak > 16 && s.x === 16, `peak ${peak}`);
+  check('wide meadows are IV, VIII, XI (rest fields)', LEVELS.every((l, i) =>
+    (l.meadow[1] - l.meadow[0] === 1) === [3, 7, 10].includes(i)));
+  // XII spends both bags and the front turn is the descent turn.
+  let s = initialState(LEVELS[11]);
+  for (const a of lines[8][1]) s = applyAction(LEVELS[11], s, a).state;
+  check('Meadow XII spends both bags, lands after the front',
+    s.ballast === 0 && s.turnsUsed > LEVELS[11].front.turn && s.x === 15, JSON.stringify(s));
+  // X keeps a bag: the wax counts it (rank score includes ballast).
+  const x = run(LEVELS[9], lines[7][1]).s;
+  check('Meadow X intended line keeps one bag', x.ballast === 1, JSON.stringify(x));
 }
 
 console.log(`smoke: ${passed} passed, ${failed} failed`);
