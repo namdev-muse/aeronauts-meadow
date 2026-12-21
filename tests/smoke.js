@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.5.0 — sim smoke tests: core verb, named
+// The Aeronaut's Meadow v1.0.0 — sim smoke tests: core verb, named
 // free denials, landing/crash/overshoot, ranks, and the three depth
 // systems defined + binding in physics.js (sealed in the UI at M1).
 import { VERSION, LEVELS, MAX_ALT, initialState, applyAction, effectiveWinds, solve } from '../physics.js';
@@ -14,7 +14,7 @@ const run = (level, actions) => {
   return { s, last };
 };
 
-check('version 0.5.0', VERSION === '0.5.0');
+check('version 1.0.0', VERSION === '1.0.0');
 check('twelve meadows at M3', LEVELS.length === 12);
 check('three valleys of four (morning/midday/dusk)',
   LEVELS.slice(0, 4).every((l) => l.valley === 'The Morning Valley')

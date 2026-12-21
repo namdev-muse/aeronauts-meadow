@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.5.0 — headless render check: menu over
+// The Aeronaut's Meadow v1.0.0 — headless render check: menu over
 // the live valley, real keys fly Meadow I to a landing, named fail,
 // deep links, pause/settings accessibility, draw-call budget, and
 // the size sweep (1280x720 / 2560x1080 / 1080x2340).
@@ -17,7 +17,7 @@ async function actAndWait(page, action) {
 const { page, errors, goto, shot, close } = await launchGame({ width: 1280, height: 720 });
 try {
   await goto();
-  check('hook version 0.5.0', await page.evaluate(() => window.__aeronaut.version) === '0.5.0');
+  check('hook version 1.0.0', await page.evaluate(() => window.__aeronaut.version) === '1.0.0');
   check('menu over live scene', await page.evaluate(() =>
     window.__aeronaut.state().screen === 'menu'
     && !document.getElementById('menu').classList.contains('hidden')));
