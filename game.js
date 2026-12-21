@@ -258,12 +258,12 @@ function fieldTexture() {
 }
 { // river ribbon in the foreground
   const c = document.createElement('canvas'); c.width = 256; c.height = 32;
-  const g = c.getContext('2d'); g.fillStyle = '#3f6a8a'; g.fillRect(0, 0, 256, 32);
-  g.strokeStyle = 'rgba(240,248,252,.55)'; g.lineWidth = 2;
+  const g = c.getContext('2d'); g.fillStyle = '#466f8c'; g.fillRect(0, 0, 256, 32);
+  g.strokeStyle = 'rgba(240,248,252,.34)'; g.lineWidth = 2;
   for (let i = 0; i < 26; i++) { const y = 3 + srand() * 26; g.beginPath(); g.moveTo(srand() * 200, y); g.lineTo(40 + srand() * 210, y); g.stroke(); }
   const tex = new THREE.CanvasTexture(c); tex.wrapS = THREE.RepeatWrapping; tex.repeat.x = 26;
   const river = new THREE.Mesh(new THREE.PlaneGeometry(260, 3.6),
-    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.25, metalness: 0.1 }));
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, metalness: 0 }));
   river.rotation.x = -Math.PI / 2; river.position.set(8, 0.02, 14.6); river.receiveShadow = true;
   valley.add(river);
 }
@@ -372,11 +372,11 @@ function buildMeadow(level) {
   const bgrad = bg.createLinearGradient(0, 0, 0, 128);
   bgrad.addColorStop(0, 'rgba(255,226,160,0)');
   bgrad.addColorStop(0.55, 'rgba(255,226,160,.16)');
-  bgrad.addColorStop(1, 'rgba(255,226,160,.5)');
+  bgrad.addColorStop(1, 'rgba(255,226,160,.34)');
   bg.fillStyle = bgrad; bg.fillRect(0, 0, 4, 128);
-  const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.55, 8.5, 24, 1, true),
+  const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.3, 8.5, 24, 1, true),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true,
-      opacity: 0.3, side: THREE.DoubleSide, depthWrite: false,
+      opacity: 0.16, side: THREE.DoubleSide, depthWrite: false,
       blending: THREE.AdditiveBlending }));
   beacon.position.set(mx, 4.3, 0); meadowGroup.add(beacon);
   meadowPulse = { ring, beacon, disc };
@@ -501,7 +501,7 @@ const CLOUDS_PER_LAYER = 3;
 const cloudMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 9),
   new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.84, emissive: 0x555555 }), MAX_ALT * CLOUDS_PER_LAYER * 3);
 const streakMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.07, 0.07),
-  new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 }), MAX_ALT * 5);
+  new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 }), MAX_ALT * 5);
 scene.add(cloudMesh, streakMesh);
 const clouds = [], streaks = [];
 for (let alt = 1; alt <= MAX_ALT; alt++) {
@@ -514,14 +514,14 @@ for (let alt = 1; alt <= MAX_ALT; alt++) {
 const birds = [];
 for (let i = 0; i < 5; i++) {
   const b = new THREE.Group();
-  const wingGeo = new THREE.PlaneGeometry(0.85, 0.22);
+  const wingGeo = new THREE.PlaneGeometry(0.72, 0.15);
   const wingMat = new THREE.MeshBasicMaterial({ color: 0x3d2c1c, side: THREE.DoubleSide });
   const wl = new THREE.Mesh(wingGeo, wingMat); wl.position.x = -0.42;
   const wr = new THREE.Mesh(wingGeo, wingMat); wr.position.x = 0.42;
   const body = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 6), wingMat);
   body.rotation.z = -Math.PI / 2; b.add(wl, wr, body);
   b.userData = { wl, wr, speed: 1.6 + srand() * 1.2, phase: srand() * 9 };
-  b.scale.setScalar(0.85);
+  b.scale.setScalar(0.72);
   b.position.set(-30 + srand() * 70, 16 + srand() * 6, -16 + srand() * 8);
   scene.add(b); birds.push(b);
 }
@@ -942,7 +942,7 @@ function animate() {
   if (meadowPulse) {
     const pulse = 1 + Math.sin(elapsed * 2.4) * 0.045;
     meadowPulse.ring.scale.set(pulse, pulse, 1);
-    meadowPulse.beacon.material.opacity = 0.28 + Math.sin(elapsed * 2.4) * 0.08;
+    meadowPulse.beacon.material.opacity = 0.15 + Math.sin(elapsed * 2.4) * 0.05;
     meadowPulse.beacon.rotation.y = elapsed * 0.25;
   }
   if (theme.stars > 0) starPoints.material.opacity = theme.stars * (0.82 + Math.sin(elapsed * 1.7) * 0.18);
