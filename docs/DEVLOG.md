@@ -1,5 +1,29 @@
 # Devlog — The Aeronaut's Meadow
 
+## v1.0.0 — The chart is sealed (M6 release)
+
+The release gate: twelve meadows across three valleys, exactly as
+playtested at v0.5.0 — this version changes no winds, no meadows
+and no controls. It seals the chart.
+
+- One verb, choose your air: burn, vent, drift and ballast as
+  discrete taps; altitude first, then that layer's wind carries
+  you. The gauge, pennants and cloud streaks tell the truth about
+  every layer; nothing draws where you will finish.
+- Depth that binds: ballast bags against the bottle, a shifting
+  front that punishes committing early, and a heavy basket that
+  burns for two and vents two layers — taught alone, combined
+  through the dusk, all three together at The Last Light. The
+  solver proves each bound system is required.
+- PEAK presentation: sinking sun and dusk stars, furrowed
+  patchwork to a wooded ridge, stone clock tower, gold-marked
+  envelope, a meadow that glows under a column of light, burner
+  light, falling sandbags and a touchdown dust ring.
+- Evidence: solver certifies all twelve meadows; no-input,
+  always-burn, always-vent and always-drift bots fail every one;
+  seeded random wins at most 0.07% on any meadow. Visual scorecard
+  2.7 average, no category below 2.
+
 ## v0.5.0 — The valley, finished (M5)
 
 The PEAK presentation pass: same twelve meadows, same winds, a
