@@ -1,4 +1,4 @@
-// The Aeronaut's Meadow v0.5.0 — 3D balloon wind-layer puzzle.
+// The Aeronaut's Meadow v1.0.0 — 3D balloon wind-layer puzzle.
 // One readable verb: choose your air. Burn / vent / drift in
 // discrete taps; altitude changes first, then that layer's wind
 // carries you. The brass gauge, pennants and cloud streaks show
@@ -6,7 +6,7 @@
 // finish is the player's own reckoning. Three valleys relit as the day
 // turns — morning, midday, dusk — cream and crimson envelope, parchment chart, wax-seal ranks. Zero neon.
 import * as THREE from 'three';
-import { VERSION, LEVELS, MAX_ALT, initialState, applyAction, effectiveWinds } from './physics.js?v=0.5.0';
+import { VERSION, LEVELS, MAX_ALT, initialState, applyAction, effectiveWinds } from './physics.js?v=1.0.0';
 
 const CELL = 2;                       // world units per grid cell
 const altY = (alt) => 1.15 + alt * 2.0;

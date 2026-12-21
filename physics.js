@@ -1,11 +1,11 @@
-// The Aeronaut's Meadow v0.5.0 — deterministic pure simulation.
+// The Aeronaut's Meadow v1.0.0 — deterministic pure simulation.
 // No DOM, no Math.random in the sim. One readable verb: choose your
 // air. Each tap (burn / vent / drift) changes altitude first, then
 // that layer's wind carries the balloon. Land by venting to the
 // ground inside the marked meadow. The wind in every layer is shown
 // to the player (flags, cloud streaks, brass gauge) — where you will
 // finish is never shown: no landing oracle.
-export const VERSION = '0.5.0';
+export const VERSION = '1.0.0';
 export const MAX_ALT = 6;
 export const ACTIONS = ['burn', 'vent', 'drift', 'ballast'];
 

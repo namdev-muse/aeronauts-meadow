@@ -28,7 +28,7 @@ Land inside the flagged meadow; spires, treetops, wet fields and
 the far hills all end the flight, by name. Ranks **S / A / B** are
 sealed in wax by the gas and turns you have to spare.
 
-## The meadows (v0.5.0)
+## The meadows (v1.0.0)
 
 Twelve meadows across three valleys, relit as the day turns:
 **The Morning Valley** (I–IV), **The Midday Downs** (V–VIII) and
@@ -70,7 +70,7 @@ bind — taught one at a time, then combined:
 12. **The Last Light** — everything binds: heavy basket, two bags,
     a front on turn 7, and a spire only layer five clears.
 
-The valley is finished to the chart's standard (v0.5.0): the sun
+The valley is finished to the chart's standard (v1.0.0): the sun
 sinks across the three valleys and the dusk wakes its stars,
 furrowed patchwork runs to a wooded ridge, the church tower keeps
 a clock, the envelope carries the aeronaut's gold mark, and the
